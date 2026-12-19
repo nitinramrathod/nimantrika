@@ -22,12 +22,13 @@ function wrapCenteredText(
   maxWidth: number,
   lineHeight: number
 ) {
-  const words = text.split(" ");
+  const words = text.includes(" ") ? text.split(" ") : text.split("");
+  const joiner = text.includes(" ") ? " " : "";
   let line = "";
   let currentY = y;
 
   for (let i = 0; i < words.length; i++) {
-    const testLine = line ? `${line} ${words[i]}` : words[i];
+    const testLine = line ? `${line}${joiner}${words[i]}` : words[i];
     if (ctx.measureText(testLine).width > maxWidth && i > 0) {
       ctx.fillText(line, x, currentY);
       line = words[i];
@@ -37,6 +38,7 @@ function wrapCenteredText(
     }
   }
   if (line) ctx.fillText(line, x, currentY);
+  return currentY;
 }
 
 export function QrModal({
@@ -101,59 +103,60 @@ export function QrModal({
 
       ctx.textAlign = "center";
 
-      // Auspicious Header
+      // Auspicious Header (inside top arch of white medallion)
       ctx.fillStyle = "#8B1E24";
-      ctx.font = "600 28px Georgia, serif";
-      ctx.fillText("॥ शुभ निमंत्रण ॥", W / 2, 520);
+      ctx.font = "600 22px Georgia, serif";
+      ctx.fillText("॥ शुभ निमंत्रण ॥", W / 2, 585);
 
       // Occasion Title
       ctx.fillStyle = "#A4741B";
-      ctx.font = "700 26px Georgia, serif";
-      ctx.fillText(occasionTitle.toUpperCase(), W / 2, 572);
+      ctx.font = "700 20px Georgia, serif";
+      ctx.fillText(occasionTitle.toUpperCase(), W / 2, 622);
 
       // Decorative Gold Divider
       ctx.strokeStyle = "#C69214";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - 140, 602);
-      ctx.lineTo(W / 2 + 140, 602);
+      ctx.moveTo(W / 2 - 90, 646);
+      ctx.lineTo(W / 2 + 90, 646);
       ctx.stroke();
 
       // Bride & Groom Names
       ctx.fillStyle = "#6B1117";
-      ctx.font = "italic bold 72px Georgia, serif";
-      wrapCenteredText(ctx, title, W / 2, 690, 560, 78);
+      ctx.font = "italic bold 48px Georgia, serif";
+      const lastTitleY = wrapCenteredText(ctx, title, W / 2, 706, 430, 54);
 
       // Date of Function
       ctx.fillStyle = "#4A2C1D";
-      ctx.font = "600 30px Georgia, serif";
-      ctx.fillText(eventDate, W / 2, 815);
+      ctx.font = "600 23px Georgia, serif";
+      const dateY = lastTitleY + 42;
+      ctx.fillText(eventDate, W / 2, dateY);
 
-      // Ornate Gold QR Frame Box
-      const qrSize = 370;
+      // Ornate Gold QR Frame Box (sized to sit cleanly inside medallion)
+      const qrSize = 270;
       const qrX = (W - qrSize) / 2;
-      const qrY = 875;
+      const qrY = dateY + 34;
 
       ctx.fillStyle = "#FFFDF8";
-      ctx.fillRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+      ctx.fillRect(qrX - 16, qrY - 16, qrSize + 32, qrSize + 32);
       ctx.strokeStyle = "#C69214";
-      ctx.lineWidth = 5;
-      ctx.strokeRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
+      ctx.lineWidth = 4;
+      ctx.strokeRect(qrX - 16, qrY - 16, qrSize + 32, qrSize + 32);
       ctx.strokeStyle = "#8B1E24";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(qrX - 14, qrY - 14, qrSize + 28, qrSize + 28);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(qrX - 9, qrY - 9, qrSize + 18, qrSize + 18);
 
       ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
       // Scan Instruction
       ctx.fillStyle = "#6E5549";
-      ctx.font = "600 22px sans-serif";
-      ctx.fillText("SCAN TO OPEN DIGITAL INVITATION", W / 2, qrY + qrSize + 68);
+      ctx.font = "600 18px sans-serif";
+      ctx.fillText("SCAN FOR INVITATION", W / 2, qrY + qrSize + 48);
 
-      // URL Badge
+      // URL Text wrapped neatly inside medallion width
       ctx.fillStyle = "#8B1E24";
-      ctx.font = "600 23px monospace";
-      wrapCenteredText(ctx, inviteUrl, W / 2, qrY + qrSize + 115, 580, 30);
+      ctx.font = "600 17px monospace";
+      wrapCenteredText(ctx, inviteUrl, W / 2, qrY + qrSize + 82, 410, 23);
 
       const dataUrl = canvas.toDataURL("image/png");
       const a = document.createElement("a");
@@ -200,39 +203,39 @@ export function QrModal({
 
         {/* DESIGNER INDIAN QR CARD PREVIEW WITH /images/card/QR-background.webp */}
         <div
-          className="relative mx-auto mt-4 flex aspect-[9/16] max-h-[430px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#C69214]/50 bg-cover bg-center px-8 py-10 text-center shadow-xl"
+          className="relative mx-auto mt-4 flex aspect-[9/16] max-h-[430px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#C69214]/50 bg-cover bg-center text-center shadow-xl"
           style={{
             backgroundImage: "url('/images/card/QR-background.webp')",
           }}
         >
-          <div className="relative z-10 flex w-full max-w-[235px] flex-col items-center">
-            <span className="text-[9px] font-bold tracking-[0.25em] text-[#8B1E24] uppercase">
+          <div className="relative z-10 flex w-[56%] max-w-[142px] flex-col items-center px-1 py-2">
+            <span className="text-[7px] font-bold tracking-[0.18em] text-[#8B1E24] uppercase">
               ॥ शुभ निमंत्रण ॥
             </span>
-            <span className="mt-0.5 font-royal text-[10px] font-bold tracking-[0.18em] text-[#9A6F18] uppercase">
+            <span className="mt-0.5 font-royal text-[7.5px] font-bold tracking-[0.14em] text-[#9A6F18] uppercase">
               {occasionTitle}
             </span>
 
-            <h4 className="mt-1.5 font-display text-2xl font-bold leading-tight text-[#6B1117]">
+            <h4 className="mt-1 font-display text-base font-bold leading-tight text-[#6B1117] line-clamp-2">
               {title}
             </h4>
-            <p className="mt-0.5 text-[10px] font-semibold text-[#5C4033]">
+            <p className="mt-0.5 text-[7.5px] font-semibold text-[#5C4033]">
               {eventDate}
             </p>
 
-            <div className="mt-2.5 rounded-xl border-2 border-[#C69214] bg-[#FFFDF8] p-2 shadow-md">
+            <div className="mt-1.5 rounded-lg border border-[#C69214] bg-[#FFFDF8] p-1 shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={qrPngUrl}
                 alt={`QR code for ${title}`}
-                className="h-28 w-28 object-contain"
+                className="h-[72px] w-[72px] object-contain"
               />
             </div>
 
-            <p className="mt-2 text-[8px] font-bold tracking-[0.18em] text-[#6E5549] uppercase">
+            <p className="mt-1.5 text-[6.5px] font-bold tracking-[0.14em] text-[#6E5549] uppercase">
               Scan For Invitation
             </p>
-            <p className="mt-1 w-full truncate rounded-full bg-[#8B1E24]/10 px-2.5 py-0.5 font-mono text-[8px] font-semibold text-[#8B1E24]">
+            <p className="mt-0.5 w-full break-all rounded-md bg-[#8B1E24]/10 px-1.5 py-0.5 font-mono text-[6px] font-semibold leading-tight text-[#8B1E24] line-clamp-2">
               {inviteUrl}
             </p>
           </div>
