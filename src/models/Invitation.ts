@@ -1,0 +1,177 @@
+import mongoose, { Schema, type Document, type Model, type Types } from "mongoose";
+import type {
+  ContactPerson,
+  InvitationCategory,
+  InvitationStatus,
+  MediaAsset,
+  SubEventItem,
+  TemplateId,
+  ThemePreference,
+  VenueInfo,
+} from "@/types/invitation";
+
+export interface IInvitation extends Document {
+  userId: Types.ObjectId;
+  slug: string;
+  templateId: TemplateId;
+  category: InvitationCategory;
+  status: InvitationStatus;
+  title: string;
+  hostNames?: string;
+  partnerOneName?: string;
+  partnerTwoName?: string;
+  parentsInfo?: string;
+  welcomeMessage?: string;
+  mainEventDate: Date;
+  events: SubEventItem[];
+  venue: VenueInfo;
+  contacts: ContactPerson[];
+  heroImage?: MediaAsset;
+  galleryImages: MediaAsset[];
+  themePreference: ThemePreference;
+  hashtag?: string;
+  dressCode?: string;
+  specialNote?: string;
+  audioEnabled: boolean;
+  rsvpEnabled: boolean;
+  views: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const MediaAssetSchema = new Schema<MediaAsset>(
+  {
+    url: { type: String, required: true },
+    publicId: { type: String, required: true },
+  },
+  { _id: false }
+);
+
+const SubEventSchema = new Schema<SubEventItem>(
+  {
+    title: { type: String, required: true, trim: true },
+    date: { type: String, required: true, trim: true },
+    time: { type: String, required: true, trim: true },
+    venue: { type: String, required: true, trim: true },
+    dressCode: { type: String, trim: true },
+  },
+  { _id: false }
+);
+
+const ContactSchema = new Schema<ContactPerson>(
+  {
+    name: { type: String, required: true, trim: true },
+    relation: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+  },
+  { _id: false }
+);
+
+const VenueSchema = new Schema<VenueInfo>(
+  {
+    name: { type: String, required: true, trim: true },
+    address: { type: String, required: true, trim: true },
+    city: { type: String, required: true, trim: true },
+    mapUrl: { type: String, trim: true },
+  },
+  { _id: false }
+);
+
+const InvitationSchema = new Schema<IInvitation>(
+  {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
+    templateId: {
+      type: String,
+      enum: [
+        "royal-mandap-3d",
+        "royal-marigold",
+        "modern-velvet",
+        "floral-pastel",
+        "festive-minimal",
+      ],
+      required: true,
+    },
+    category: {
+      type: String,
+      enum: [
+        "wedding",
+        "engagement",
+        "reception",
+        "haldi",
+        "housewarming",
+        "birthday",
+        "anniversary",
+        "other",
+      ],
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: ["draft", "published"],
+      default: "draft",
+    },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    hostNames: { type: String, trim: true },
+    partnerOneName: { type: String, trim: true },
+    partnerTwoName: { type: String, trim: true },
+    parentsInfo: { type: String, trim: true },
+    welcomeMessage: { type: String, trim: true },
+    mainEventDate: {
+      type: Date,
+      required: true,
+    },
+    events: {
+      type: [SubEventSchema],
+      default: [],
+    },
+    venue: {
+      type: VenueSchema,
+      required: true,
+    },
+    contacts: {
+      type: [ContactSchema],
+      default: [],
+    },
+    heroImage: {
+      type: MediaAssetSchema,
+      default: undefined,
+    },
+    galleryImages: {
+      type: [MediaAssetSchema],
+      default: [],
+    },
+    themePreference: {
+      type: String,
+      enum: ["light", "dark", "auto"],
+      default: "auto",
+    },
+    hashtag: { type: String, trim: true },
+    dressCode: { type: String, trim: true },
+    specialNote: { type: String, trim: true },
+    audioEnabled: { type: Boolean, default: false },
+    rsvpEnabled: { type: Boolean, default: true },
+    views: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
+export const Invitation: Model<IInvitation> =
+  mongoose.models.Invitation ||
+  mongoose.model<IInvitation>("Invitation", InvitationSchema);

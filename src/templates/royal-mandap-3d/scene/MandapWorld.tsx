@@ -1,0 +1,704 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { CameraRig } from "./CameraRig";
+import { skyVertexShader, skyFragmentShader } from "./shaders/skyShader";
+import { waterVertexShader, waterFragmentShader } from "./shaders/waterShader";
+import { petalVertexShader, petalFragmentShader } from "./shaders/petalShader";
+import {
+  CarvedPillar,
+  DetailedIslandBase,
+  DiyaFlame,
+  FloralChandelier,
+  HavanFire,
+  LotusCluster,
+  MarigoldGarland,
+  RoyalPalmTree,
+  SwayingDrape,
+} from "./MandapProps";
+import type { MediaAsset } from "@/types/invitation";
+
+interface MandapWorldProps {
+  progressRef: React.MutableRefObject<number>;
+  isDark: boolean;
+  heroImage?: MediaAsset;
+  galleryImages: MediaAsset[];
+}
+
+function createPortraitFallbackTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 640;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 640);
+    grad.addColorStop(0, "#5B131E");
+    grad.addColorStop(1, "#1D070C");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 640);
+
+    ctx.strokeStyle = "#E5C178";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(24, 24, 464, 592);
+
+    ctx.fillStyle = "#F5D98B";
+    ctx.font = "bold 46px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Shubh Vivah", 256, 300);
+    ctx.font = "italic 28px Georgia, serif";
+    ctx.fillText("Blessings & Love", 256, 355);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+function useSafeTexture(url?: string): THREE.Texture {
+  const fallback = useMemo(() => createPortraitFallbackTexture(), []);
+  const [texture, setTexture] = useState<THREE.Texture>(fallback);
+
+  useEffect(() => {
+    if (!url) {
+      setTexture(fallback);
+      return;
+    }
+    let mounted = true;
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin("anonymous");
+    loader.load(
+      url,
+      (loaded) => {
+        if (!mounted) {
+          loaded.dispose();
+          return;
+        }
+        loaded.colorSpace = THREE.SRGBColorSpace;
+        setTexture(loaded);
+      },
+      undefined,
+      () => {
+        if (mounted) setTexture(fallback);
+      }
+    );
+    return () => {
+      mounted = false;
+    };
+  }, [url, fallback]);
+
+  return texture;
+}
+
+/**
+ * Matches waterVertexShader wave displacement at (x, z, t) for realistic boat buoyancy.
+ */
+function sampleWaterHeight(x: number, z: number, t: number): number {
+  const w1 = Math.sin(x * 0.42 + t * 1.35) * 0.065;
+  const w2 = Math.cos(z * 0.38 - t * 1.05) * 0.055;
+  const w3 = Math.sin((x + z) * 0.65 + t * 1.7) * 0.03;
+  return w1 + w2 + w3 - 0.05;
+}
+
+function SkyDome({
+  progressRef,
+  isDark,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  isDark: boolean;
+}) {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uIsDark: { value: isDark ? 1 : 0 },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  useFrame(({ clock }) => {
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+      const targetNight = isDark
+        ? Math.max(0.55, progressRef.current)
+        : progressRef.current * 0.9;
+      matRef.current.uniforms.uIsDark.value = THREE.MathUtils.lerp(
+        matRef.current.uniforms.uIsDark.value,
+        targetNight,
+        0.08
+      );
+    }
+  });
+
+  return (
+    <mesh>
+      <sphereGeometry args={[120, 32, 24]} />
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={skyVertexShader}
+        fragmentShader={skyFragmentShader}
+        uniforms={uniforms}
+        side={THREE.BackSide}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+function RipplingLake({
+  progressRef,
+  boatPosRef,
+  isDark,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  boatPosRef: React.MutableRefObject<THREE.Vector3>;
+  isDark: boolean;
+}) {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uNightMix: { value: isDark ? 0.6 : 0 },
+      uBoatPos: { value: new THREE.Vector3(1.5, 0, 30) },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  useFrame(({ clock }) => {
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+      matRef.current.uniforms.uBoatPos.value.copy(boatPosRef.current);
+      const target = isDark
+        ? Math.max(0.55, progressRef.current)
+        : progressRef.current * 0.9;
+      matRef.current.uniforms.uNightMix.value = THREE.MathUtils.lerp(
+        matRef.current.uniforms.uNightMix.value,
+        target,
+        0.08
+      );
+    }
+  });
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]}>
+      <planeGeometry args={[200, 200, 64, 64]} />
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={waterVertexShader}
+        fragmentShader={waterFragmentShader}
+        uniforms={uniforms}
+      />
+    </mesh>
+  );
+}
+
+/**
+ * Realistic Indian Shikara / Royal Wooden Boat with tapered Lathe/sculpted hull,
+ * velvet benches, brass canopy, hanging lantern, oars, and physics-driven
+ * wave buoyancy, pitch, and turn-banking.
+ */
+function RoyalBoat({
+  progressRef,
+  boatPosRef,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  boatPosRef: React.MutableRefObject<THREE.Vector3>;
+}) {
+  const boatRef = useRef<THREE.Group>(null);
+  const leftOarRef = useRef<THREE.Mesh>(null);
+  const rightOarRef = useRef<THREE.Mesh>(null);
+  const smoothed = useRef(0);
+  const currentRoll = useRef(0);
+
+  const boatCurve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.5, 0.0, 30),
+        new THREE.Vector3(-1.2, 0.0, 21),
+        new THREE.Vector3(3.2, 0.0, 10),
+        new THREE.Vector3(-2.4, 0.0, -2),
+        new THREE.Vector3(2.8, 0.0, -14),
+        new THREE.Vector3(-0.6, 0.0, -22),
+      ]),
+    []
+  );
+
+  useFrame(({ clock }, delta) => {
+    if (!boatRef.current) return;
+    const tClock = clock.getElapsedTime();
+    const targetP = THREE.MathUtils.clamp(progressRef.current, 0, 1);
+    const velocity = targetP - smoothed.current;
+    smoothed.current = THREE.MathUtils.lerp(
+      smoothed.current,
+      targetP,
+      Math.min(1, delta * 4.5)
+    );
+
+    const t = smoothed.current;
+    const pos = boatCurve.getPointAt(t);
+    const tan = boatCurve.getTangentAt(t);
+    const nextT = Math.min(1, t + 0.03);
+    const nextTan = boatCurve.getTangentAt(nextT);
+
+    // Buoyancy: sample real wave height at bow, stern, and center
+    const hCenter = sampleWaterHeight(pos.x, pos.z, tClock);
+    const hBow = sampleWaterHeight(pos.x + tan.x * 1.1, pos.z + tan.z * 1.1, tClock);
+    const hStern = sampleWaterHeight(pos.x - tan.x * 1.1, pos.z - tan.z * 1.1, tClock);
+
+    // Turn curvature for realistic boat banking / roll physics
+    const turnCross = tan.x * nextTan.z - tan.z * nextTan.x;
+    const targetRoll = THREE.MathUtils.clamp(
+      turnCross * 1.6 * Math.sign(velocity || 1) + Math.sin(tClock * 1.8) * 0.035,
+      -0.28,
+      0.28
+    );
+    currentRoll.current = THREE.MathUtils.lerp(
+      currentRoll.current,
+      targetRoll,
+      Math.min(1, delta * 5)
+    );
+
+    boatRef.current.position.set(pos.x, hCenter + 0.06, pos.z);
+    boatPosRef.current.copy(boatRef.current.position);
+
+    const lookTarget = new THREE.Vector3(pos.x + tan.x, hCenter + 0.06, pos.z + tan.z);
+    boatRef.current.lookAt(lookTarget);
+
+    // Apply physical wave pitch + turn banking roll
+    const wavePitch = Math.atan2(hBow - hStern, 2.2) - velocity * 0.45;
+    boatRef.current.rotateX(-wavePitch);
+    boatRef.current.rotateZ(currentRoll.current);
+
+    // Gentle rowing oar animation
+    const rowSpeed = 2.0 + Math.min(6, Math.abs(velocity) * 80);
+    if (leftOarRef.current && rightOarRef.current) {
+      leftOarRef.current.rotation.x = Math.sin(tClock * rowSpeed) * 0.35;
+      rightOarRef.current.rotation.x = Math.sin(tClock * rowSpeed) * 0.35;
+    }
+  });
+
+  return (
+    <group ref={boatRef}>
+      {/* Sculpted Wooden Lower Hull (Keel + Tapered Bow/Stern) */}
+      <mesh position={[0, 0.14, 0]} scale={[1, 0.55, 2.4]}>
+        <sphereGeometry args={[0.62, 16, 12]} />
+        <meshStandardMaterial color="#5C1D13" roughness={0.55} />
+      </mesh>
+      {/* Teak Deck Plank Floor */}
+      <mesh position={[0, 0.25, 0]} scale={[0.92, 0.12, 2.1]}>
+        <cylinderGeometry args={[0.52, 0.45, 0.5, 16]} />
+        <meshStandardMaterial color="#92400E" roughness={0.65} />
+      </mesh>
+      {/* Curved Golden Gunwale Rail */}
+      <mesh position={[0, 0.33, 0]} scale={[0.96, 0.16, 2.25]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.52, 0.06, 10, 24]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.8} roughness={0.22} />
+      </mesh>
+      {/* Raised Shikara Pointed Prow */}
+      <mesh position={[0, 0.55, 1.42]} rotation={[0.55, 0, 0]}>
+        <coneGeometry args={[0.14, 0.65, 8]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.82} roughness={0.2} />
+      </mesh>
+      {/* Velvet Cushioned Seats */}
+      <mesh position={[0, 0.34, -0.35]}>
+        <boxGeometry args={[0.68, 0.12, 0.5]} />
+        <meshStandardMaterial color="#9D174D" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.34, 0.35]}>
+        <boxGeometry args={[0.68, 0.12, 0.5]} />
+        <meshStandardMaterial color="#9D174D" roughness={0.8} />
+      </mesh>
+      {/* Royal Brass Canopy Posts & Scalloped Silk Roof */}
+      {[
+        [-0.36, 0.72, -0.55],
+        [0.36, 0.72, -0.55],
+        [-0.36, 0.72, 0.35],
+        [0.36, 0.72, 0.35],
+      ].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <cylinderGeometry args={[0.025, 0.03, 0.78, 8]} />
+          <meshStandardMaterial color="#E5C178" metalness={0.82} />
+        </mesh>
+      ))}
+      <mesh position={[0, 1.16, -0.1]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[0.7, 0.36, 4]} />
+        <meshStandardMaterial color="#8B1E24" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 1.38, -0.1]}>
+        <sphereGeometry args={[0.07, 10, 10]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.85} />
+      </mesh>
+      {/* Animated Rowing Oars */}
+      <mesh ref={leftOarRef} position={[-0.58, 0.25, 0.1]} rotation={[0, 0, 0.75]}>
+        <cylinderGeometry args={[0.02, 0.03, 1.3, 6]} />
+        <meshStandardMaterial color="#78350F" roughness={0.7} />
+      </mesh>
+      <mesh ref={rightOarRef} position={[0.58, 0.25, 0.1]} rotation={[0, 0, -0.75]}>
+        <cylinderGeometry args={[0.02, 0.03, 1.3, 6]} />
+        <meshStandardMaterial color="#78350F" roughness={0.7} />
+      </mesh>
+      {/* Glowing Bow Diya Lantern */}
+      <DiyaFlame position={[0, 0.36, 1.05]} scale={0.95} />
+    </group>
+  );
+}
+
+function FloatingGalleryFrame({
+  url,
+  position,
+  rotation,
+}: {
+  url: string;
+  position: [number, number, number];
+  rotation: [number, number, number];
+}) {
+  const tex = useSafeTexture(url);
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }) => {
+    if (groupRef.current) {
+      groupRef.current.position.y =
+        position[1] + Math.sin(clock.getElapsedTime() * 1.2 + position[0]) * 0.1;
+    }
+  });
+
+  return (
+    <group ref={groupRef} position={position} rotation={rotation}>
+      <mesh position={[0, -0.95, -0.08]} rotation={[0.15, 0, 0]}>
+        <cylinderGeometry args={[0.03, 0.04, 1.2, 8]} />
+        <meshStandardMaterial color="#B8860B" metalness={0.8} />
+      </mesh>
+      <mesh>
+        <boxGeometry args={[1.32, 1.62, 0.07]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.8} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, 0, 0.045]}>
+        <planeGeometry args={[1.16, 1.46]} />
+        <meshStandardMaterial map={tex} />
+      </mesh>
+    </group>
+  );
+}
+
+function PetalParticles({
+  progressRef,
+}: {
+  progressRef: React.MutableRefObject<number>;
+}) {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+
+  const { geometry, uniforms } = useMemo(() => {
+    const count = 260;
+    const positions = new Float32Array(count * 3);
+    const phases = new Float32Array(count);
+    const speeds = new Float32Array(count);
+    const sizes = new Float32Array(count);
+
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 40;
+      positions[i * 3 + 1] = Math.random() * 16;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 68;
+      phases[i] = Math.random() * 10;
+      speeds[i] = 0.6 + Math.random() * 0.9;
+      sizes[i] = 0.35 + Math.random() * 0.5;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+    geo.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
+    geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+
+    const uni = {
+      uTime: { value: 0 },
+      uScroll: { value: 0 },
+      uColorA: { value: new THREE.Color("#FFB300") },
+      uColorB: { value: new THREE.Color("#F43F5E") },
+    };
+
+    return { geometry: geo, uniforms: uni };
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+      matRef.current.uniforms.uScroll.value = progressRef.current;
+    }
+  });
+
+  return (
+    <points geometry={geometry}>
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={petalVertexShader}
+        fragmentShader={petalFragmentShader}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+function WeddingArchipelago({
+  progressRef,
+  isDark,
+  heroImage,
+  galleryImages,
+}: MandapWorldProps) {
+  const heroTexture = useSafeTexture(heroImage?.url);
+  const gallerySlice = galleryImages.slice(0, 6);
+  const boatPosRef = useRef(new THREE.Vector3(1.5, 0, 30));
+
+  const lotusSpots: [number, number, number][] = useMemo(
+    () => [
+      [-1.5, 0.02, 26],
+      [2.8, 0.02, 18],
+      [-3.5, 0.02, 11],
+      [2.5, 0.02, 2],
+      [-2.8, 0.02, -8],
+      [3.2, 0.02, -19],
+    ],
+    []
+  );
+
+  return (
+    <>
+      <SkyDome progressRef={progressRef} isDark={isDark} />
+      <RipplingLake
+        progressRef={progressRef}
+        boatPosRef={boatPosRef}
+        isDark={isDark}
+      />
+
+      <ambientLight intensity={isDark ? 0.65 : 1.05} color="#FFE4B5" />
+      <directionalLight position={[14, 22, 18]} intensity={1.55} color="#FFD59A" />
+
+      {lotusSpots.map((pos, i) => (
+        <LotusCluster key={i} position={pos} />
+      ))}
+
+      <RoyalBoat progressRef={progressRef} boatPosRef={boatPosRef} />
+
+      {/* ISLAND 1 ([-6, 0, 22]): DETAILED GRAND TORAN GATE ISLAND */}
+      <group position={[-6, 0, 22]}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={4.8} topColor="#82B366" />
+        <mesh position={[0, 0.48, 0.8]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[2.2, 4.6]} />
+          <meshStandardMaterial color="#8B1E24" roughness={0.85} />
+        </mesh>
+        <CarvedPillar position={[-2.1, 0.45, 0]} height={3.5} />
+        <CarvedPillar position={[2.1, 0.45, 0]} height={3.5} />
+        <mesh position={[0, 4.35, 0]}>
+          <boxGeometry args={[5.4, 0.42, 0.72]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.75} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 3.8, 0]}>
+          <torusGeometry args={[1.7, 0.14, 12, 32, Math.PI]} />
+          <meshStandardMaterial color="#E5C178" metalness={0.8} roughness={0.2} />
+        </mesh>
+        {[-2.1, 0, 2.1].map((x, idx) => (
+          <mesh key={idx} position={[x, 4.82, 0]}>
+            <sphereGeometry args={[0.2, 12, 12]} />
+            <meshStandardMaterial color="#F59E0B" metalness={0.85} roughness={0.2} />
+          </mesh>
+        ))}
+        {[-0.9, 0, 0.9].map((x, idx) => (
+          <mesh key={idx} position={[x, 3.45, 0.25]}>
+            <coneGeometry args={[0.12, 0.24, 12]} />
+            <meshStandardMaterial color="#D4AF37" metalness={0.85} />
+          </mesh>
+        ))}
+        <MarigoldGarland position={[0, 4.05, 0.38]} length={4.2} />
+        <SwayingDrape position={[-1.4, 2.9, 0.34]} size={[1.35, 2.0]} />
+        <SwayingDrape position={[1.4, 2.9, 0.34]} size={[1.35, 2.0]} />
+        <RoyalPalmTree position={[-3.3, 0.45, -1.5]} scale={0.95} />
+        <RoyalPalmTree position={[3.3, 0.45, -1.4]} scale={0.9} />
+        <DiyaFlame position={[-2.2, 0.48, 2.0]} scale={0.95} />
+        <DiyaFlame position={[2.2, 0.48, 2.0]} scale={0.95} />
+      </group>
+
+      {/* ISLAND 2 ([8, 0, 10]): DETAILED SANGEET & MEHENDI GARDEN */}
+      <group position={[8, 0, 10]}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={5.0} topColor="#7CB342" />
+        <mesh position={[0, 0.49, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[1.4, 2.2, 24]} />
+          <meshStandardMaterial color="#F59E0B" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 2.3, 0]}>
+          <cylinderGeometry args={[0.14, 0.16, 3.8, 12]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.75} />
+        </mesh>
+        <mesh position={[0, 4.1, 0]}>
+          <coneGeometry args={[3.5, 1.5, 8]} />
+          <meshStandardMaterial color="#E67E22" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 4.95, 0]}>
+          <sphereGeometry args={[0.2, 12, 12]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.85} />
+        </mesh>
+        <mesh position={[-1.4, 0.72, 0.5]}>
+          <boxGeometry args={[1.4, 0.36, 0.8]} />
+          <meshStandardMaterial color="#9D174D" roughness={0.75} />
+        </mesh>
+        <mesh position={[1.4, 0.75, 0.6]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.24, 0.24, 0.68, 14]} />
+          <meshStandardMaterial color="#92400E" roughness={0.6} />
+        </mesh>
+        <RoyalPalmTree position={[-3.4, 0.45, -1.6]} scale={1.0} />
+        <RoyalPalmTree position={[3.3, 0.45, -1.2]} scale={0.88} />
+        <DiyaFlame position={[-1.9, 0.48, 2.0]} />
+        <DiyaFlame position={[1.9, 0.48, 2.0]} />
+      </group>
+
+      {/* ISLAND 3 ([-7, 0, -2]): DETAILED SACRED MANDAP & HAVAN KUND */}
+      <group position={[-7, 0, -2]}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={5.4} topColor="#9CCC65" />
+        <mesh position={[0, 0.62, 0]}>
+          <boxGeometry args={[5.4, 0.34, 5.4]} />
+          <meshStandardMaterial color="#EFE4D2" roughness={0.45} />
+        </mesh>
+        {[
+          [-2.1, 0.78, -2.1],
+          [2.1, 0.78, -2.1],
+          [-2.1, 0.78, 2.1],
+          [2.1, 0.78, 2.1],
+        ].map((pos, idx) => (
+          <CarvedPillar
+            key={idx}
+            position={pos as [number, number, number]}
+            height={3.6}
+          />
+        ))}
+        <mesh position={[0, 5.1, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[3.9, 1.5, 4]} />
+          <meshStandardMaterial color="#8B1E24" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 6.0, 0]}>
+          <sphereGeometry args={[0.24, 14, 14]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <FloralChandelier position={[0, 4.1, 0]} />
+        <SwayingDrape position={[0, 3.6, 2.2]} size={[3.9, 1.5]} color="#B83243" />
+        <MarigoldGarland position={[0, 4.25, 2.25]} length={4.2} />
+        <MarigoldGarland position={[0, 4.25, -2.25]} length={4.2} />
+
+        {/* Brick & Copper Havan Kund + Realistic Multi-Layered Fire */}
+        <mesh position={[0, 0.96, 0]}>
+          <boxGeometry args={[1.3, 0.36, 1.3]} />
+          <meshStandardMaterial color="#B45309" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <HavanFire position={[0, 1.15, 0]} />
+      </group>
+
+      {/* ISLAND 4 ([7, 0, -14]): DETAILED COUPLE STAGE & 3D GALLERY */}
+      <group position={[7, 0, -14]}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={5.6} topColor="#8BC34A" />
+        <mesh position={[0, 0.65, -0.3]}>
+          <boxGeometry args={[6.2, 0.4, 3.8]} />
+          <meshStandardMaterial color="#F3E7D5" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 2.65, -0.45]}>
+          <torusGeometry args={[2.0, 0.14, 16, 48, Math.PI]} />
+          <meshStandardMaterial
+            color="#E5C178"
+            metalness={0.85}
+            roughness={0.2}
+            emissive="#8F6B24"
+            emissiveIntensity={0.45}
+          />
+        </mesh>
+        <mesh position={[0, 2.65, -0.45]}>
+          <torusGeometry args={[2.3, 0.08, 12, 48, Math.PI]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.85} />
+        </mesh>
+        <mesh position={[0, 2.45, -0.35]}>
+          <planeGeometry args={[2.4, 3.0]} />
+          <meshStandardMaterial map={heroTexture} roughness={0.35} />
+        </mesh>
+        <FloralChandelier position={[-2.4, 3.6, 0.6]} />
+        <FloralChandelier position={[2.4, 3.6, 0.6]} />
+        <RoyalPalmTree position={[-4.0, 0.45, -2.0]} scale={0.95} />
+        <RoyalPalmTree position={[4.0, 0.45, -2.0]} scale={0.95} />
+        <pointLight position={[0, 3.2, 1.4]} intensity={14} color="#FFD27D" distance={15} />
+
+        {gallerySlice.map((img, idx) => {
+          const angle =
+            ((idx - (gallerySlice.length - 1) / 2) /
+              Math.max(1, gallerySlice.length)) *
+            1.4;
+          const x = Math.sin(angle) * 4.4;
+          const z = Math.cos(angle) * 1.5 - 0.3;
+          return (
+            <FloatingGalleryFrame
+              key={img.publicId || idx}
+              url={img.url}
+              position={[x, 2.0 + (idx % 2) * 0.4, z]}
+              rotation={[0, -angle * 0.6, 0]}
+            />
+          );
+        })}
+      </group>
+
+      {/* ISLAND 5 ([-3, 0, -26]): DETAILED RECEPTION PALACE PAVILION & GHAT */}
+      <group position={[-3, 0, -26]}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={5.2} topColor="#7CB342" />
+        <mesh position={[0, 0.35, 3.6]}>
+          <boxGeometry args={[2.6, 0.25, 1.4]} />
+          <meshStandardMaterial color="#DFCBB0" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 1.75, 0]}>
+          <boxGeometry args={[4.2, 2.6, 3.4]} />
+          <meshStandardMaterial color="#FAF0E1" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 1.5, 1.73]}>
+          <planeGeometry args={[1.6, 2.0]} />
+          <meshStandardMaterial
+            color="#3B0B11"
+            emissive="#FFB74D"
+            emissiveIntensity={0.45}
+          />
+        </mesh>
+        <mesh position={[0, 3.5, 0]}>
+          <sphereGeometry args={[1.55, 24, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.75} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 5.2, 0]}>
+          <coneGeometry args={[0.18, 0.55, 12]} />
+          <meshStandardMaterial color="#F59E0B" metalness={0.85} />
+        </mesh>
+        <RoyalPalmTree position={[-3.2, 0.45, -1.8]} scale={1.05} />
+        <RoyalPalmTree position={[3.2, 0.45, -1.8]} scale={1.0} />
+        <DiyaFlame position={[-1.9, 0.48, 2.4]} scale={1.15} />
+        <DiyaFlame position={[1.9, 0.48, 2.4]} scale={1.15} />
+      </group>
+    </>
+  );
+}
+
+export function MandapWorld({
+  progressRef,
+  isDark,
+  heroImage,
+  galleryImages,
+}: MandapWorldProps) {
+  return (
+    <div className="fixed inset-0 z-0 h-screen w-screen">
+      <Canvas
+        dpr={[1, 2]}
+        camera={{ position: [2, 16, 40], fov: 44, near: 0.1, far: 180 }}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+      >
+        <CameraRig progressRef={progressRef} />
+        <WeddingArchipelago
+          progressRef={progressRef}
+          isDark={isDark}
+          heroImage={heroImage}
+          galleryImages={galleryImages}
+        />
+        <PetalParticles progressRef={progressRef} />
+      </Canvas>
+    </div>
+  );
+}
