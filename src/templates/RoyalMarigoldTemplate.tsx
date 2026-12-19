@@ -331,6 +331,8 @@ export function RoyalMarigoldTemplate({ data, isPreview = false }: TemplateProps
       <FloatingShareBar
         slug={data.slug}
         title={primaryNames}
+        eventDate={formatEventDate(data.mainEventDate)}
+        occasionTitle={data.title}
         isPreview={isPreview}
       />
     </div>

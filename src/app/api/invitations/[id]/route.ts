@@ -102,6 +102,8 @@ export async function PATCH(
     existing.set({
       ...parsed.data,
       heroImage: parsed.data.heroImage ?? undefined,
+      partnerOneImage: parsed.data.partnerOneImage ?? undefined,
+      partnerTwoImage: parsed.data.partnerTwoImage ?? undefined,
       mainEventDate: new Date(parsed.data.mainEventDate),
     });
     await existing.save();
@@ -142,8 +144,14 @@ export async function DELETE(
     }
 
     const publicIds: string[] = [];
-    if (invitation.heroImage?.publicId && !invitation.heroImage.publicId.startsWith("sample-")) {
-      publicIds.push(invitation.heroImage.publicId);
+    for (const singleImg of [
+      invitation.heroImage,
+      invitation.partnerOneImage,
+      invitation.partnerTwoImage,
+    ]) {
+      if (singleImg?.publicId && !singleImg.publicId.startsWith("sample-")) {
+        publicIds.push(singleImg.publicId);
+      }
     }
     for (const img of invitation.galleryImages || []) {
       if (img.publicId && !img.publicId.startsWith("sample-")) {

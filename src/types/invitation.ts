@@ -63,6 +63,8 @@ export interface InvitationData {
   venue: VenueInfo;
   contacts: ContactPerson[];
   heroImage?: MediaAsset;
+  partnerOneImage?: MediaAsset;
+  partnerTwoImage?: MediaAsset;
   galleryImages: MediaAsset[];
   themePreference: ThemePreference;
   hashtag?: string;

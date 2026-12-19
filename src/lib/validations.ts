@@ -87,6 +87,8 @@ export const invitationSchema = z.object({
   venue: venueSchema,
   contacts: z.array(contactSchema).max(8).default([]),
   heroImage: mediaAssetSchema.optional().nullable(),
+  partnerOneImage: mediaAssetSchema.optional().nullable(),
+  partnerTwoImage: mediaAssetSchema.optional().nullable(),
   galleryImages: z.array(mediaAssetSchema).max(6, "Maximum 6 gallery photos allowed").default([]),
   themePreference: z.enum(["light", "dark", "auto"]).default("auto"),
   hashtag: z.string().trim().max(60).optional().default(""),

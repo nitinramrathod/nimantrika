@@ -18,7 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { InvitationData } from "@/types/invitation";
-import { formatEventDate, formatPhoneForWhatsApp } from "@/lib/utils";
+import { formatEventDate, formatPhoneForWhatsApp, getOptimizedImageUrl } from "@/lib/utils";
 import { CountdownTimer } from "@/components/invite/CountdownTimer";
 import { GalleryLightbox } from "@/components/invite/GalleryLightbox";
 import { RsvpSection } from "@/components/invite/RsvpSection";
@@ -279,6 +279,40 @@ export function ChapterOverlays({
                     <Sparkles className="h-3 w-3" />
                     04 • Couple Stage &amp; Gallery
                   </span>
+                  {(data.partnerOneImage?.url || data.partnerTwoImage?.url) && (
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      {data.partnerOneImage?.url && (
+                        <div className="flex flex-col items-center">
+                          <div className="aspect-[3/4] w-full overflow-hidden rounded-t-full rounded-b-xl border-2 border-[#D4AF37]/60">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={getOptimizedImageUrl(data.partnerOneImage.url, 500)}
+                              alt={data.partnerOneName || "Groom"}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <span className="mt-1 font-display text-sm font-bold">
+                            {data.partnerOneName || "Groom"}
+                          </span>
+                        </div>
+                      )}
+                      {data.partnerTwoImage?.url && (
+                        <div className="flex flex-col items-center">
+                          <div className="aspect-[3/4] w-full overflow-hidden rounded-t-full rounded-b-xl border-2 border-[#D4AF37]/60">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={getOptimizedImageUrl(data.partnerTwoImage.url, 500)}
+                              alt={data.partnerTwoName || "Bride"}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <span className="mt-1 font-display text-sm font-bold">
+                            {data.partnerTwoName || "Bride"}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="mt-3">
                     <CountdownTimer
                       targetDate={data.mainEventDate}
@@ -445,6 +479,8 @@ export function ChapterOverlays({
         <FloatingShareBar
           slug={data.slug}
           title={primaryNames}
+          eventDate={formatEventDate(data.mainEventDate)}
+          occasionTitle={data.title}
           isPreview={isPreview}
         />
       </div>

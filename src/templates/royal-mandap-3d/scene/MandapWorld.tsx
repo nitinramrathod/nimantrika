@@ -11,12 +11,17 @@ import {
   CarvedPillar,
   DetailedIslandBase,
   DiyaFlame,
+  ElephantCarvedPillar,
   FloralChandelier,
   HavanFire,
   LotusCluster,
   MarigoldGarland,
+  MograFloralCurtain,
+  PleatedSilkBackdrop,
   RoyalPalmTree,
+  RoyalWeddingSofa,
   SwayingDrape,
+  WhiteRosePedestal,
 } from "./MandapProps";
 import type { MediaAsset } from "@/types/invitation";
 
@@ -24,6 +29,8 @@ interface MandapWorldProps {
   progressRef: React.MutableRefObject<number>;
   isDark: boolean;
   heroImage?: MediaAsset;
+  partnerOneImage?: MediaAsset;
+  partnerTwoImage?: MediaAsset;
   galleryImages: MediaAsset[];
 }
 
@@ -445,9 +452,13 @@ function WeddingArchipelago({
   progressRef,
   isDark,
   heroImage,
+  partnerOneImage,
+  partnerTwoImage,
   galleryImages,
 }: MandapWorldProps) {
   const heroTexture = useSafeTexture(heroImage?.url);
+  const groomTexture = useSafeTexture(partnerOneImage?.url || heroImage?.url);
+  const brideTexture = useSafeTexture(partnerTwoImage?.url || heroImage?.url);
   const gallerySlice = galleryImages.slice(0, 6);
   const boatPosRef = useRef(new THREE.Vector3(1.5, 0, 30));
 
@@ -552,44 +563,140 @@ function WeddingArchipelago({
         <DiyaFlame position={[1.9, 0.48, 2.0]} />
       </group>
 
-      {/* ISLAND 3 ([-7, 0, -2]): DETAILED SACRED MANDAP & HAVAN KUND */}
-      <group position={[-7, 0, -2]}>
-        <DetailedIslandBase position={[0, 0, 0]} radius={5.4} topColor="#9CCC65" />
-        <mesh position={[0, 0.62, 0]}>
-          <boxGeometry args={[5.4, 0.34, 5.4]} />
-          <meshStandardMaterial color="#EFE4D2" roughness={0.45} />
+      {/* ISLAND 3 ([-7, 0, -2]): ULTRA-REALISTIC 3-BAY CARVED GOLDEN-TEAK MANDAP */}
+      <group position={[-7, 0, -2]} scale={0.78}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={7.4} topColor="#9CCC65" />
+        {/* Grand Stepped Ivory Marble Stage Platform */}
+        <mesh position={[0, 0.56, 0]}>
+          <boxGeometry args={[11.2, 0.34, 6.2]} />
+          <meshStandardMaterial color="#F4EFE6" roughness={0.38} />
         </mesh>
+        <mesh position={[0, 0.74, 0]}>
+          <boxGeometry args={[10.8, 0.06, 5.8]} />
+          <meshStandardMaterial color="#D4A349" metalness={0.6} roughness={0.3} />
+        </mesh>
+
+        {/* Pleated Ivory Silk Backdrop + Vertical Crimson Garlands + Golden Medallion */}
+        <PleatedSilkBackdrop position={[0, 0.76, -2.5]} width={10.2} height={4.6} />
+
+        {/* Central Bay 4 Massive Elephant-Base Carved Pillars */}
         {[
-          [-2.1, 0.78, -2.1],
-          [2.1, 0.78, -2.1],
-          [-2.1, 0.78, 2.1],
-          [2.1, 0.78, 2.1],
+          [-2.2, 0.76, -1.9],
+          [2.2, 0.76, -1.9],
+          [-2.2, 0.76, 1.9],
+          [2.2, 0.76, 1.9],
         ].map((pos, idx) => (
-          <CarvedPillar
-            key={idx}
+          <ElephantCarvedPillar
+            key={`center-p-${idx}`}
             position={pos as [number, number, number]}
-            height={3.6}
+            height={3.9}
           />
         ))}
-        <mesh position={[0, 5.1, 0]} rotation={[0, Math.PI / 4, 0]}>
-          <coneGeometry args={[3.9, 1.5, 4]} />
-          <meshStandardMaterial color="#8B1E24" roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 6.0, 0]}>
-          <sphereGeometry args={[0.24, 14, 14]} />
-          <meshStandardMaterial color="#D4AF37" metalness={0.85} roughness={0.2} />
-        </mesh>
-        <FloralChandelier position={[0, 4.1, 0]} />
-        <SwayingDrape position={[0, 3.6, 2.2]} size={[3.9, 1.5]} color="#B83243" />
-        <MarigoldGarland position={[0, 4.25, 2.25]} length={4.2} />
-        <MarigoldGarland position={[0, 4.25, -2.25]} length={4.2} />
 
-        {/* Brick & Copper Havan Kund + Realistic Multi-Layered Fire */}
-        <mesh position={[0, 0.96, 0]}>
-          <boxGeometry args={[1.3, 0.36, 1.3]} />
+        {/* Flanking Left & Right Wing Elephant-Base Pillars (3-Bay Mandap) */}
+        {[
+          [-4.8, 0.76, -1.4],
+          [-4.8, 0.76, 1.4],
+          [4.8, 0.76, -1.4],
+          [4.8, 0.76, 1.4],
+        ].map((pos, idx) => (
+          <ElephantCarvedPillar
+            key={`wing-p-${idx}`}
+            position={pos as [number, number, number]}
+            height={3.2}
+          />
+        ))}
+
+        {/* Central Coffered Ceiling Entablature + Carved Pediment Crown + Kalash Finials */}
+        <mesh position={[0, 5.15, 0]}>
+          <boxGeometry args={[5.3, 0.48, 4.7]} />
+          <meshStandardMaterial color="#B8843F" roughness={0.38} metalness={0.3} />
+        </mesh>
+        <mesh position={[0, 5.45, 2.38]}>
+          <boxGeometry args={[5.45, 0.16, 0.14]} />
+          <meshStandardMaterial color="#E5C178" metalness={0.65} roughness={0.25} />
+        </mesh>
+        {/* Central Carved Scalloped Crown Pediment */}
+        <mesh position={[0, 5.82, 2.2]} rotation={[0, 0, Math.PI / 4]}>
+          <coneGeometry args={[0.9, 1.2, 4]} />
+          <meshStandardMaterial color="#C8964B" metalness={0.45} roughness={0.35} />
+        </mesh>
+        {[-2.2, 2.2].map((x, idx) => (
+          <mesh key={`kalash-top-${idx}`} position={[x, 5.65, 1.9]}>
+            <sphereGeometry args={[0.22, 12, 12]} />
+            <meshStandardMaterial color="#E5C178" metalness={0.8} roughness={0.2} />
+          </mesh>
+        ))}
+
+        {/* Left & Right Wing Beams + Carved Jaali Arch Panels */}
+        {[-3.5, 3.5].map((x, idx) => (
+          <group key={`wing-${idx}`} position={[x, 4.25, 0]}>
+            <mesh>
+              <boxGeometry args={[2.8, 0.36, 3.5]} />
+              <meshStandardMaterial color="#B8843F" roughness={0.42} metalness={0.25} />
+            </mesh>
+            {/* Carved Jaali Arch Spandrel */}
+            <mesh position={[0, -0.55, 1.4]}>
+              <torusGeometry args={[1.05, 0.1, 10, 24, Math.PI]} />
+              <meshStandardMaterial color="#D4A349" metalness={0.55} roughness={0.32} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Warm Recessed Ceiling Spotlights */}
+        {[
+          [-1.2, 4.88, 1.2],
+          [0, 4.88, 1.2],
+          [1.2, 4.88, 1.2],
+          [-3.5, 4.02, 1.0],
+          [3.5, 4.02, 1.0],
+        ].map((pos, idx) => (
+          <mesh key={`spot-${idx}`} position={pos as [number, number, number]}>
+            <sphereGeometry args={[0.08, 8, 8]} />
+            <meshBasicMaterial color="#FFFBEB" />
+          </mesh>
+        ))}
+
+        {/* Dense Hanging White Jasmine & Red Rose Mogra Floral Curtains */}
+        <MograFloralCurtain position={[0, 4.9, 0.1]} width={3.6} depth={2.8} rows={4} cols={9} />
+
+        {/* Groom Single Portrait in Left Wing & Bride Single Portrait in Right Wing */}
+        <group position={[-3.5, 2.3, 0.15]}>
+          <mesh>
+            <boxGeometry args={[1.45, 1.85, 0.08]} />
+            <meshStandardMaterial color="#D4A349" metalness={0.75} roughness={0.24} />
+          </mesh>
+          <mesh position={[0, 0, 0.05]}>
+            <planeGeometry args={[1.25, 1.65]} />
+            <meshStandardMaterial map={groomTexture} roughness={0.35} />
+          </mesh>
+        </group>
+
+        <group position={[3.5, 2.3, 0.15]}>
+          <mesh>
+            <boxGeometry args={[1.45, 1.85, 0.08]} />
+            <meshStandardMaterial color="#D4A349" metalness={0.75} roughness={0.24} />
+          </mesh>
+          <mesh position={[0, 0, 0.05]}>
+            <planeGeometry args={[1.25, 1.65]} />
+            <meshStandardMaterial map={brideTexture} roughness={0.35} />
+          </mesh>
+        </group>
+
+        {/* White Tufted Royal Wedding Settee / Sofa */}
+        <RoyalWeddingSofa position={[0, 0.78, -0.5]} scale={1.1} />
+
+        {/* Sacred Copper Havan Kund + Living Multi-Layered Fire in Front */}
+        <mesh position={[0, 0.94, 1.45]}>
+          <boxGeometry args={[1.1, 0.32, 1.1]} />
           <meshStandardMaterial color="#B45309" metalness={0.5} roughness={0.4} />
         </mesh>
-        <HavanFire position={[0, 1.15, 0]} />
+        <HavanFire position={[0, 1.12, 1.45]} />
+
+        {/* Twin Tall White Rose Pedestals & Carved Kalash Posts */}
+        <WhiteRosePedestal position={[-4.8, 0.76, 2.35]} scale={0.95} />
+        <WhiteRosePedestal position={[4.8, 0.76, 2.35]} scale={0.95} />
+        <pointLight position={[0, 4.4, 0.8]} intensity={14} color="#FFE4B5" distance={16} />
       </group>
 
       {/* ISLAND 4 ([7, 0, -14]): DETAILED COUPLE STAGE & 3D GALLERY */}
@@ -617,6 +724,31 @@ function WeddingArchipelago({
           <planeGeometry args={[2.4, 3.0]} />
           <meshStandardMaterial map={heroTexture} roughness={0.35} />
         </mesh>
+        {/* Groom & Bride Single Portraits Flanking the Stage */}
+        {partnerOneImage?.url && (
+          <group position={[-2.2, 2.1, 0.25]} rotation={[0, 0.22, 0]}>
+            <mesh>
+              <boxGeometry args={[1.15, 1.45, 0.06]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.8} />
+            </mesh>
+            <mesh position={[0, 0, 0.04]}>
+              <planeGeometry args={[1.0, 1.3]} />
+              <meshStandardMaterial map={groomTexture} />
+            </mesh>
+          </group>
+        )}
+        {partnerTwoImage?.url && (
+          <group position={[2.2, 2.1, 0.25]} rotation={[0, -0.22, 0]}>
+            <mesh>
+              <boxGeometry args={[1.15, 1.45, 0.06]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.8} />
+            </mesh>
+            <mesh position={[0, 0, 0.04]}>
+              <planeGeometry args={[1.0, 1.3]} />
+              <meshStandardMaterial map={brideTexture} />
+            </mesh>
+          </group>
+        )}
         <FloralChandelier position={[-2.4, 3.6, 0.6]} />
         <FloralChandelier position={[2.4, 3.6, 0.6]} />
         <RoyalPalmTree position={[-4.0, 0.45, -2.0]} scale={0.95} />
@@ -681,6 +813,8 @@ export function MandapWorld({
   progressRef,
   isDark,
   heroImage,
+  partnerOneImage,
+  partnerTwoImage,
   galleryImages,
 }: MandapWorldProps) {
   return (
@@ -695,6 +829,8 @@ export function MandapWorld({
           progressRef={progressRef}
           isDark={isDark}
           heroImage={heroImage}
+          partnerOneImage={partnerOneImage}
+          partnerTwoImage={partnerTwoImage}
           galleryImages={galleryImages}
         />
         <PetalParticles progressRef={progressRef} />

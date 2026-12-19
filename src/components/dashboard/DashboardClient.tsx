@@ -24,9 +24,12 @@ export function DashboardClient({ userName }: { userName: string }) {
   const [invitations, setInvitations] = useState<InvitationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [qrTarget, setQrTarget] = useState<{ slug: string; title: string } | null>(
-    null
-  );
+  const [qrTarget, setQrTarget] = useState<{
+    slug: string;
+    title: string;
+    eventDate: string;
+    occasionTitle: string;
+  } | null>(null);
 
   const loadInvitations = async () => {
     try {
@@ -206,7 +209,12 @@ export function DashboardClient({ userName }: { userName: string }) {
                     <button
                       type="button"
                       onClick={() =>
-                        setQrTarget({ slug: inv.slug, title: displayCouple })
+                        setQrTarget({
+                          slug: inv.slug,
+                          title: displayCouple,
+                          eventDate: formatEventDate(inv.mainEventDate),
+                          occasionTitle: inv.title,
+                        })
                       }
                       title="View QR Code"
                       className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] py-2 text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
@@ -241,6 +249,8 @@ export function DashboardClient({ userName }: { userName: string }) {
         <QrModal
           slug={qrTarget.slug}
           title={qrTarget.title}
+          eventDate={qrTarget.eventDate}
+          occasionTitle={qrTarget.occasionTitle}
           open={Boolean(qrTarget)}
           onClose={() => setQrTarget(null)}
         />

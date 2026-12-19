@@ -9,12 +9,16 @@ import { QrModal } from "@/components/shared/QrModal";
 interface FloatingShareBarProps {
   slug: string;
   title: string;
+  eventDate?: string;
+  occasionTitle?: string;
   isPreview?: boolean;
 }
 
 export function FloatingShareBar({
   slug,
   title,
+  eventDate,
+  occasionTitle,
   isPreview = false,
 }: FloatingShareBarProps) {
   const [copied, setCopied] = useState(false);
@@ -101,6 +105,8 @@ export function FloatingShareBar({
       <QrModal
         slug={slug}
         title={title}
+        eventDate={eventDate}
+        occasionTitle={occasionTitle}
         open={qrOpen}
         onClose={() => setQrOpen(false)}
       />

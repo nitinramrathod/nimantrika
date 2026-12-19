@@ -706,9 +706,61 @@ export function InvitationBuilder({
         {/* STEP 4: MEDIA UPLOADS */}
         {activeStep === 4 && (
           <div className="mt-6 space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Groom / Partner 1 (Single Photo)
+                </h3>
+                <CloudinaryUploader
+                  label="Upload Groom Photo"
+                  onUploaded={(asset) =>
+                    setFormData((p) => ({ ...p, partnerOneImage: asset }))
+                  }
+                />
+                {formData.partnerOneImage?.url && (
+                  <div className="mt-3 w-28">
+                    <MediaThumbnail
+                      asset={formData.partnerOneImage}
+                      onRemove={() =>
+                        setFormData((p) => ({
+                          ...p,
+                          partnerOneImage: undefined,
+                        }))
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Bride / Partner 2 (Single Photo)
+                </h3>
+                <CloudinaryUploader
+                  label="Upload Bride Photo"
+                  onUploaded={(asset) =>
+                    setFormData((p) => ({ ...p, partnerTwoImage: asset }))
+                  }
+                />
+                {formData.partnerTwoImage?.url && (
+                  <div className="mt-3 w-28">
+                    <MediaThumbnail
+                      asset={formData.partnerTwoImage}
+                      onRemove={() =>
+                        setFormData((p) => ({
+                          ...p,
+                          partnerTwoImage: undefined,
+                        }))
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Hero / Cover Photo
+                Couple / Hero Cover Photo
               </h3>
               <CloudinaryUploader
                 label="Upload Hero Photo (Cloudinary)"

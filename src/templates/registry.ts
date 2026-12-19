@@ -73,6 +73,14 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80",
         publicId: "sample-mandap3d-hero",
       },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-mandap3d-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-mandap3d-bride",
+      },
       galleryImages: [
         {
           url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",

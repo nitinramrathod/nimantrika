@@ -58,6 +58,8 @@ export async function POST(req: Request) {
     const created = await Invitation.create({
       ...parsed.data,
       heroImage: parsed.data.heroImage ?? undefined,
+      partnerOneImage: parsed.data.partnerOneImage ?? undefined,
+      partnerTwoImage: parsed.data.partnerTwoImage ?? undefined,
       slug: finalSlug,
       mainEventDate: new Date(parsed.data.mainEventDate),
       userId: session.user.id,

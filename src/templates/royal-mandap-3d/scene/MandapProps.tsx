@@ -535,3 +535,318 @@ export function FloralChandelier({
     </group>
   );
 }
+
+/**
+ * Ultra-detailed carved teak-gold pillar resting on a sculpted elephant pedestal
+ * matching the reference royal wedding mandap.
+ */
+export function ElephantCarvedPillar({
+  position,
+  height = 3.9,
+  woodColor = "#B8843F",
+  goldColor = "#D4A349",
+}: {
+  position: [number, number, number];
+  height?: number;
+  woodColor?: string;
+  goldColor?: string;
+}) {
+  const rings = useMemo(() => [0.18, 0.34, 0.5, 0.66, 0.82], []);
+
+  return (
+    <group position={position}>
+      {/* Plinth Base */}
+      <mesh position={[0, 0.08, 0]}>
+        <boxGeometry args={[0.78, 0.16, 0.78]} />
+        <meshStandardMaterial color="#8A5E28" roughness={0.55} />
+      </mesh>
+
+      {/* Sculpted Elephant Pedestal */}
+      <group position={[0, 0.36, 0]}>
+        {/* Elephant Body */}
+        <mesh scale={[1, 0.88, 1.15]}>
+          <sphereGeometry args={[0.3, 14, 12]} />
+          <meshStandardMaterial color={woodColor} roughness={0.48} metalness={0.22} />
+        </mesh>
+        {/* Elephant Head & Ears */}
+        <mesh position={[0, 0.08, 0.25]}>
+          <sphereGeometry args={[0.18, 12, 10]} />
+          <meshStandardMaterial color={goldColor} roughness={0.45} metalness={0.28} />
+        </mesh>
+        <mesh position={[-0.17, 0.08, 0.2]} rotation={[0, 0.35, 0]}>
+          <boxGeometry args={[0.04, 0.22, 0.18]} />
+          <meshStandardMaterial color={woodColor} roughness={0.5} />
+        </mesh>
+        <mesh position={[0.17, 0.08, 0.2]} rotation={[0, -0.35, 0]}>
+          <boxGeometry args={[0.04, 0.22, 0.18]} />
+          <meshStandardMaterial color={woodColor} roughness={0.5} />
+        </mesh>
+        {/* Curved Trunk */}
+        <mesh position={[0, -0.06, 0.39]} rotation={[0.35, 0, 0]}>
+          <cylinderGeometry args={[0.04, 0.06, 0.28, 8]} />
+          <meshStandardMaterial color={goldColor} roughness={0.45} />
+        </mesh>
+        {/* Elephant Legs */}
+        {[
+          [-0.16, -0.18, 0.16],
+          [0.16, -0.18, 0.16],
+          [-0.16, -0.18, -0.16],
+          [0.16, -0.18, -0.16],
+        ].map((leg, i) => (
+          <mesh key={i} position={leg as [number, number, number]}>
+            <cylinderGeometry args={[0.08, 0.09, 0.24, 8]} />
+            <meshStandardMaterial color="#8A5E28" roughness={0.55} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Turned & Ringed Carved Shaft */}
+      <mesh position={[0, 0.65 + height * 0.34, 0]}>
+        <cylinderGeometry args={[0.21, 0.26, height * 0.68, 12]} />
+        <meshStandardMaterial color={woodColor} roughness={0.42} metalness={0.25} />
+      </mesh>
+      {rings.map((r, i) => (
+        <mesh key={i} position={[0, 0.65 + height * 0.68 * r, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.25 - r * 0.04, 0.042, 10, 20]} />
+          <meshStandardMaterial color={goldColor} metalness={0.55} roughness={0.32} />
+        </mesh>
+      ))}
+
+      {/* Ornate Lotus Capital */}
+      <mesh position={[0, 0.65 + height * 0.72, 0]}>
+        <cylinderGeometry args={[0.36, 0.21, 0.26, 12]} />
+        <meshStandardMaterial color={goldColor} metalness={0.5} roughness={0.35} />
+      </mesh>
+
+      {/* Upper Carved Relief Panel Box */}
+      <mesh position={[0, 0.65 + height * 0.88, 0]}>
+        <boxGeometry args={[0.56, height * 0.26, 0.56]} />
+        <meshStandardMaterial color={woodColor} roughness={0.42} metalness={0.22} />
+      </mesh>
+      <mesh position={[0, 0.65 + height * 0.88, 0.29]}>
+        <torusGeometry args={[0.16, 0.035, 8, 16]} />
+        <meshStandardMaterial color="#E5C178" metalness={0.65} roughness={0.28} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Dense hanging curtain of white jasmine buds tipped with red rose blossoms
+ * swaying gently beneath the mandap ceiling.
+ */
+export function MograFloralCurtain({
+  position,
+  width = 3.4,
+  depth = 2.6,
+  rows = 4,
+  cols = 9,
+}: {
+  position: [number, number, number];
+  width?: number;
+  depth?: number;
+  rows?: number;
+  cols?: number;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const strands = useMemo(() => {
+    const items: { x: number; z: number; len: number }[] = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = (c / Math.max(1, cols - 1) - 0.5) * width;
+        const z = (r / Math.max(1, rows - 1) - 0.5) * depth;
+        const len = 1.15 + ((r + c) % 3) * 0.18;
+        items.push({ x, z, len });
+      }
+    }
+    return items;
+  }, [width, depth, rows, cols]);
+
+  useFrame(({ clock }) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.1) * 0.015;
+    }
+  });
+
+  return (
+    <group ref={groupRef} position={position}>
+      {strands.map((s, idx) => (
+        <group key={idx} position={[s.x, 0, s.z]}>
+          <mesh position={[0, -s.len / 2, 0]}>
+            <cylinderGeometry args={[0.025, 0.025, s.len, 6]} />
+            <meshStandardMaterial color="#FFFDF7" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, -s.len * 0.45, 0]}>
+            <sphereGeometry args={[0.055, 7, 7]} />
+            <meshStandardMaterial color="#FFFBEB" roughness={0.45} />
+          </mesh>
+          <mesh position={[0, -s.len - 0.04, 0]}>
+            <sphereGeometry args={[0.065, 8, 8]} />
+            <meshStandardMaterial color="#B91C1C" roughness={0.45} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * White tufted royal wedding chaise / mandap sofa with gilded trim & legs.
+ */
+export function RoyalWeddingSofa({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number];
+  scale?: number;
+}) {
+  return (
+    <group position={position} scale={scale}>
+      {/* Gold Carved Base Frame */}
+      <mesh position={[0, 0.22, 0]}>
+        <boxGeometry args={[1.85, 0.1, 0.78]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.7} roughness={0.28} />
+      </mesh>
+      {/* Cabriole Legs */}
+      {[
+        [-0.82, 0.1, 0.3],
+        [0.82, 0.1, 0.3],
+        [-0.82, 0.1, -0.3],
+        [0.82, 0.1, -0.3],
+      ].map((leg, i) => (
+        <mesh key={i} position={leg as [number, number, number]}>
+          <cylinderGeometry args={[0.045, 0.03, 0.2, 8]} />
+          <meshStandardMaterial color="#F3E7D5" roughness={0.35} />
+        </mesh>
+      ))}
+      {/* Plush Ivory Seat Cushion */}
+      <mesh position={[0, 0.36, 0.02]}>
+        <boxGeometry args={[1.76, 0.18, 0.7]} />
+        <meshStandardMaterial color="#FAF7F0" roughness={0.65} />
+      </mesh>
+      {/* Asymmetric Curved Tufted Backrest */}
+      <mesh position={[0.15, 0.72, -0.28]} rotation={[0.08, 0, -0.14]}>
+        <boxGeometry args={[1.45, 0.65, 0.14]} />
+        <meshStandardMaterial color="#F8F5EE" roughness={0.6} />
+      </mesh>
+      {/* Scrolled High Armrest */}
+      <mesh position={[0.78, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.2, 0.2, 0.72, 12]} />
+        <meshStandardMaterial color="#FAF7F0" roughness={0.6} />
+      </mesh>
+      {/* Low Left Armrest */}
+      <mesh position={[-0.78, 0.48, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.14, 0.14, 0.72, 12]} />
+        <meshStandardMaterial color="#FAF7F0" roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Tall carved golden pedestal topped with a lush white rose bouquet dome.
+ */
+export function WhiteRosePedestal({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number];
+  scale?: number;
+}) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[0.26, 0.32, 0.24, 12]} />
+        <meshStandardMaterial color="#B8843F" roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0.88, 0]}>
+        <cylinderGeometry args={[0.1, 0.15, 1.32, 12]} />
+        <meshStandardMaterial color="#C8964B" roughness={0.4} metalness={0.3} />
+      </mesh>
+      <mesh position={[0, 1.56, 0]}>
+        <cylinderGeometry args={[0.28, 0.14, 0.18, 12]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.6} roughness={0.3} />
+      </mesh>
+      {/* White Rose Dome Bouquet */}
+      <mesh position={[0, 1.82, 0]}>
+        <sphereGeometry args={[0.4, 14, 12]} />
+        <meshStandardMaterial color="#FFFDF9" roughness={0.75} />
+      </mesh>
+      {[
+        [0.2, 1.9, 0.22],
+        [-0.22, 1.86, 0.18],
+        [0.05, 2.08, -0.1],
+        [-0.12, 1.96, -0.2],
+      ].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <sphereGeometry args={[0.16, 10, 10]} />
+          <meshStandardMaterial color="#F8F5EE" roughness={0.7} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Pleated ivory silk backdrop curtain with vertical crimson-gold garlands
+ * and a central carved golden Ganesha/floral medallion.
+ */
+export function PleatedSilkBackdrop({
+  position,
+  width = 8.4,
+  height = 4.2,
+}: {
+  position: [number, number, number];
+  width?: number;
+  height?: number;
+}) {
+  const pleats = useMemo(() => {
+    const count = 16;
+    return Array.from({ length: count }, (_, i) => (i / (count - 1) - 0.5) * width);
+  }, [width]);
+
+  return (
+    <group position={position}>
+      {/* Main Silk Backing */}
+      <mesh position={[0, height / 2, -0.08]}>
+        <planeGeometry args={[width, height]} />
+        <meshStandardMaterial color="#EFECE6" roughness={0.85} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Pleated Vertical Silk Folds */}
+      {pleats.map((x, idx) => (
+        <mesh key={idx} position={[x, height / 2, 0]}>
+          <cylinderGeometry args={[0.14, 0.16, height, 8]} />
+          <meshStandardMaterial
+            color={idx % 2 === 0 ? "#F8F6F0" : "#E6E1D8"}
+            roughness={0.75}
+          />
+        </mesh>
+      ))}
+      {/* Vertical Crimson & Gold Garlands */}
+      {[-2.8, -1.6, 1.6, 2.8].map((x, idx) => (
+        <mesh key={idx} position={[x, height * 0.56, 0.16]}>
+          <cylinderGeometry args={[0.045, 0.045, height * 0.72, 8]} />
+          <meshStandardMaterial
+            color={idx % 2 === 0 ? "#991B1B" : "#FDE68A"}
+            roughness={0.5}
+          />
+        </mesh>
+      ))}
+      {/* Central Golden Medallion Motif */}
+      <group position={[0, height * 0.56, 0.18]}>
+        <mesh>
+          <torusGeometry args={[0.52, 0.08, 12, 24]} />
+          <meshStandardMaterial color="#D4A349" metalness={0.7} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.48, 0]}>
+          <torusGeometry args={[0.26, 0.055, 10, 18]} />
+          <meshStandardMaterial color="#D4A349" metalness={0.7} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, -0.42, 0]}>
+          <torusGeometry args={[0.32, 0.06, 10, 18]} />
+          <meshStandardMaterial color="#D4A349" metalness={0.7} roughness={0.28} />
+        </mesh>
+      </group>
+    </group>
+  );
+}

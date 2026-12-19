@@ -95,6 +95,8 @@ export function RoyalMandap3D({ data, isPreview = false }: RoyalMandap3DProps) {
         progressRef={progressRef}
         isDark={isDark}
         heroImage={data.heroImage}
+        partnerOneImage={data.partnerOneImage}
+        partnerTwoImage={data.partnerTwoImage}
         galleryImages={data.galleryImages || []}
       />
       <ChapterOverlays

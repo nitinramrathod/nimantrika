@@ -27,6 +27,8 @@ export interface IInvitation extends Document {
   venue: VenueInfo;
   contacts: ContactPerson[];
   heroImage?: MediaAsset;
+  partnerOneImage?: MediaAsset;
+  partnerTwoImage?: MediaAsset;
   galleryImages: MediaAsset[];
   themePreference: ThemePreference;
   hashtag?: string;
@@ -150,6 +152,14 @@ const InvitationSchema = new Schema<IInvitation>(
       default: [],
     },
     heroImage: {
+      type: MediaAssetSchema,
+      default: undefined,
+    },
+    partnerOneImage: {
+      type: MediaAssetSchema,
+      default: undefined,
+    },
+    partnerTwoImage: {
       type: MediaAssetSchema,
       default: undefined,
     },
