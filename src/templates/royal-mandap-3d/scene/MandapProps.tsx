@@ -294,9 +294,35 @@ export function CarvedPillar({
   );
 }
 
+function createRingedBarkTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#5D4037";
+  ctx.fillRect(0, 0, 128, 256);
+
+  for (let y = 0; y < 256; y += 14) {
+    ctx.fillStyle = y % 28 === 0 ? "#3E2723" : "#4E342E";
+    ctx.fillRect(0, y, 128, 5);
+    ctx.fillStyle = "#795548";
+    ctx.fillRect(0, y + 5, 128, 3);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 3);
+  return tex;
+}
+
 /**
- * Realistic curved Coconut Palm Tree with ringed trunk segments, coconut cluster,
- * and 10 arching feathered palm fronds swaying organically in the breeze.
+ * Realistic Coconut Palm Tree (Image 2 style):
+ * ringed curved trunk with fibrous crown cap, coconut cluster, and 14 continuous
+ * CatmullRomCurve3 arching fronds whose leaflets attach directly onto the spine
+ * curve (never floating in air) and sway organically in wind gusts.
  */
 export function RoyalPalmTree({
   position,
@@ -306,108 +332,285 @@ export function RoyalPalmTree({
   scale?: number;
 }) {
   const crownRef = useRef<THREE.Group>(null);
+  const frondRefs = useRef<(THREE.Group | null)[]>([]);
+  const barkTex = useMemo(() => createRingedBarkTexture(), []);
 
   const trunkSegments = useMemo(() => {
-    const segs = 10;
+    const segs = 12;
     return Array.from({ length: segs }, (_, i) => {
       const t = i / (segs - 1);
-      const y = i * 0.31 + 0.16;
-      const x = Math.pow(t, 1.5) * 0.42;
-      const rBottom = 0.2 - t * 0.09;
-      const rTop = 0.185 - t * 0.09;
+      const y = i * 0.28 + 0.14;
+      const x = Math.pow(t, 1.45) * 0.36;
+      const rBottom = 0.21 - t * 0.1;
+      const rTop = 0.195 - t * 0.1;
       return {
         pos: [x, y, 0] as [number, number, number],
-        rotZ: -t * 0.22,
+        rotZ: -t * 0.18,
         rBottom,
         rTop,
       };
     });
   }, []);
 
-  const fronds = useMemo(() => {
-    const count = 10;
-    return Array.from({ length: count }, (_, i) => {
-      const angle = (i / count) * Math.PI * 2 + (i % 2) * 0.18;
-      const droop = i % 2 === 0 ? 0.25 : 0.42;
-      return { angle, droop };
-    });
+  // Build exact arched spine TubeGeometry + connected leaflet transforms along the curve
+  const { spineGeometry, leafletGeom, leafletData } = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.45, 0.22, 0),
+      new THREE.Vector3(1.0, 0.16, 0),
+      new THREE.Vector3(1.55, -0.15, 0),
+      new THREE.Vector3(2.0, -0.58, 0),
+    ]);
+    const tube = new THREE.TubeGeometry(curve, 14, 0.024, 6, false);
+
+    // Tapered slender leaflet blade whose origin (0,0,0) is at its base stem
+    const blade = new THREE.ConeGeometry(0.036, 1.0, 4);
+    blade.translate(0, 0.5, 0);
+
+    const leaves: {
+      pos: [number, number, number];
+      len: number;
+      pitchZ: number;
+    }[] = [];
+
+    const count = 13;
+    for (let i = 1; i <= count; i++) {
+      const u = 0.12 + (i / count) * 0.84;
+      const pt = curve.getPointAt(u);
+      const tan = curve.getTangentAt(u);
+      const pitchZ = Math.atan2(tan.y, tan.x) - 0.35;
+      const len = 0.62 * Math.sin(u * Math.PI * 0.85 + 0.2) + 0.18;
+      leaves.push({
+        pos: [pt.x, pt.y, pt.z],
+        len,
+        pitchZ,
+      });
+    }
+
+    return { spineGeometry: tube, leafletGeom: blade, leafletData: leaves };
   }, []);
 
-  const leaflets = useMemo(() => [0.28, 0.52, 0.76, 1.0, 1.24, 1.48], []);
+  const fronds = useMemo(() => {
+    const count = 14;
+    return Array.from({ length: count }, (_, i) => {
+      const isUpper = i >= 8;
+      const angle =
+        (i / (isUpper ? 6 : 8)) * Math.PI * 2 + (isUpper ? 0.35 : 0);
+      const basePitch = isUpper ? 0.26 : -0.05;
+      const phase = i * 0.85 + position[0] * 0.4;
+      return { angle, basePitch, isUpper, phase };
+    });
+  }, [position]);
 
   useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
     if (crownRef.current) {
-      const t = clock.getElapsedTime();
-      crownRef.current.rotation.z = Math.sin(t * 1.25 + position[0]) * 0.05;
-      crownRef.current.rotation.x = Math.cos(t * 0.95 + position[2]) * 0.035;
+      crownRef.current.rotation.z = Math.sin(t * 1.15 + position[0]) * 0.04;
+      crownRef.current.rotation.x = Math.cos(t * 0.9 + position[2]) * 0.03;
     }
+    frondRefs.current.forEach((fGroup, idx) => {
+      if (!fGroup) return;
+      const f = fronds[idx];
+      if (!f) return;
+      const gust = Math.sin(t * 2.6 + f.phase) * 0.065;
+      const flutter = Math.sin(t * 6.0 + f.phase * 1.7) * 0.025;
+      fGroup.rotation.z = f.basePitch + gust + flutter;
+      fGroup.rotation.x = Math.cos(t * 3.4 + f.phase) * 0.035;
+    });
   });
 
   return (
     <group position={position} scale={scale}>
-      {/* Curved Ringed Coconut Trunk */}
+      {/* Ringed Curved Coconut Trunk */}
       {trunkSegments.map((seg, idx) => (
-        <mesh
-          key={idx}
-          position={seg.pos}
-          rotation={[0, 0, seg.rotZ]}
-        >
-          <cylinderGeometry args={[seg.rTop, seg.rBottom, 0.34, 10]} />
+        <mesh key={idx} position={seg.pos} rotation={[0, 0, seg.rotZ]}>
+          <cylinderGeometry args={[seg.rTop, seg.rBottom, 0.31, 10]} />
           <meshStandardMaterial
-            color={idx % 2 === 0 ? "#6D4C3D" : "#5B3E31"}
-            roughness={0.92}
+            map={barkTex ?? undefined}
+            color="#8D6E63"
+            roughness={0.9}
           />
         </mesh>
       ))}
 
-      {/* Crown, Coconuts & Arching Feathered Fronds */}
-      <group ref={crownRef} position={[0.42, 3.05, 0]}>
+      {/* Crown Hub Anchored Directly Onto Top of Trunk */}
+      <group ref={crownRef} position={[0.36, 3.24, 0]}>
+        {/* Fibrous Palm Heart Cap */}
+        <mesh position={[0, -0.02, 0]}>
+          <sphereGeometry args={[0.16, 10, 10]} />
+          <meshStandardMaterial color="#4E342E" roughness={0.9} />
+        </mesh>
+
         {/* Coconut Cluster */}
         {[
-          [-0.12, -0.18, 0.12],
-          [0.14, -0.18, 0.1],
-          [0.02, -0.22, -0.14],
-          [-0.08, -0.24, -0.02],
+          [-0.12, -0.14, 0.12],
+          [0.14, -0.14, 0.1],
+          [0.02, -0.18, -0.14],
+          [-0.08, -0.2, -0.02],
         ].map((cPos, idx) => (
           <mesh key={idx} position={cPos as [number, number, number]} scale={[1, 1.18, 1]}>
-            <sphereGeometry args={[0.12, 10, 10]} />
+            <sphereGeometry args={[0.115, 10, 10]} />
             <meshStandardMaterial color="#4A2E1B" roughness={0.78} />
           </mesh>
         ))}
 
-        {/* 10 Arching Fronds with Leaflets */}
+        {/* 14 Connected Arching Fronds */}
         {fronds.map((f, idx) => (
           <group key={idx} rotation={[0, f.angle, 0]}>
-            {/* Arching Central Spine (2-segment curve) */}
-            <mesh position={[0.48, 0.08, 0]} rotation={[0, 0, -0.22 + f.droop * 0.3]}>
-              <cylinderGeometry args={[0.022, 0.036, 1.0, 6]} />
-              <meshStandardMaterial color="#3F6212" roughness={0.75} />
-            </mesh>
-            <mesh position={[1.25, -0.24 - f.droop * 0.2, 0]} rotation={[0, 0, -0.78 - f.droop * 0.4]}>
-              <cylinderGeometry args={[0.01, 0.022, 0.9, 6]} />
-              <meshStandardMaterial color="#4D7C0F" roughness={0.75} />
-            </mesh>
+            <group
+              ref={(el) => {
+                frondRefs.current[idx] = el;
+              }}
+              rotation={[0, 0, f.basePitch]}
+            >
+              {/* Continuous Curved Spine Starting at (0,0,0) Inside Crown */}
+              <mesh geometry={spineGeometry}>
+                <meshStandardMaterial color="#2F5E12" roughness={0.7} />
+              </mesh>
 
-            {/* Feathered Leaflets along Spine */}
-            {leaflets.map((dist, lIdx) => {
-              const yDrop = dist > 0.9 ? -0.16 - (dist - 0.9) * 0.45 : 0.06;
-              const leafLen = 0.56 - Math.abs(dist - 0.8) * 0.22;
-              return (
-                <group key={lIdx} position={[dist, yDrop, 0]}>
-                  <mesh position={[0, -0.06, 0.16]} rotation={[0.55, 0.2, -0.35]}>
-                    <boxGeometry args={[0.08, 0.02, leafLen]} />
-                    <meshStandardMaterial color="#4D7C0F" roughness={0.7} />
+              {/* Left & Right Leaflets Anchored Directly on Spine Curve */}
+              {leafletData.map((leaf, lIdx) => (
+                <group key={lIdx} position={leaf.pos}>
+                  <mesh
+                    geometry={leafletGeom}
+                    scale={[1, leaf.len, 1]}
+                    rotation={[1.15, 0.2, leaf.pitchZ]}
+                  >
+                    <meshStandardMaterial color="#3B7A1A" roughness={0.62} />
                   </mesh>
-                  <mesh position={[0, -0.06, -0.16]} rotation={[-0.55, -0.2, -0.35]}>
-                    <boxGeometry args={[0.08, 0.02, leafLen]} />
-                    <meshStandardMaterial color="#3F6212" roughness={0.7} />
+                  <mesh
+                    geometry={leafletGeom}
+                    scale={[1, leaf.len, 1]}
+                    rotation={[-1.15, -0.2, leaf.pitchZ]}
+                  >
+                    <meshStandardMaterial color="#2D6614" roughness={0.62} />
                   </mesh>
                 </group>
-              );
-            })}
+              ))}
+            </group>
           </group>
         ))}
       </group>
+    </group>
+  );
+}
+
+/**
+ * Animated 3D Indian Roller / Neelkanth Birds (Image 3 style)
+ * circling gracefully over the wedding islands with flapping articulated wings.
+ */
+export function FlyingBirds() {
+  const birdRefs = useRef<(THREE.Group | null)[]>([]);
+  const leftWingRefs = useRef<(THREE.Group | null)[]>([]);
+  const rightWingRefs = useRef<(THREE.Group | null)[]>([]);
+
+  const birds = useMemo(
+    () => [
+      { cx: -6, cz: 22, r: 6.5, y: 7.2, speed: 0.42, phase: 0.0 },
+      { cx: -6, cz: 22, r: 7.5, y: 8.1, speed: 0.38, phase: 1.8 },
+      { cx: 8, cz: 10, r: 7.0, y: 7.5, speed: 0.45, phase: 0.9 },
+      { cx: -7, cz: -2, r: 8.5, y: 8.8, speed: 0.36, phase: 2.6 },
+      { cx: -7, cz: -2, r: 9.2, y: 9.4, speed: 0.34, phase: 4.1 },
+      { cx: 7, cz: -14, r: 7.8, y: 8.2, speed: 0.4, phase: 3.3 },
+      { cx: -3, cz: -26, r: 7.2, y: 7.8, speed: 0.44, phase: 5.0 },
+    ],
+    []
+  );
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    birds.forEach((b, idx) => {
+      const group = birdRefs.current[idx];
+      if (!group) return;
+
+      const angle = t * b.speed + b.phase;
+      const x = b.cx + Math.cos(angle) * b.r;
+      const z = b.cz + Math.sin(angle) * b.r;
+      const y = b.y + Math.sin(t * 1.4 + b.phase) * 0.45;
+
+      const nextAngle = angle + 0.05;
+      const nx = b.cx + Math.cos(nextAngle) * b.r;
+      const nz = b.cz + Math.sin(nextAngle) * b.r;
+
+      group.position.set(x, y, z);
+      group.lookAt(nx, y, nz);
+      group.rotateZ(0.22); // Subtle banking turn
+
+      // Realistic flap & soar cycle
+      const flap = Math.sin(t * 9.5 + b.phase * 3) * 0.62;
+      const lw = leftWingRefs.current[idx];
+      const rw = rightWingRefs.current[idx];
+      if (lw) lw.rotation.z = flap;
+      if (rw) rw.rotation.z = -flap;
+    });
+  });
+
+  return (
+    <group>
+      {birds.map((_, idx) => (
+        <group
+          key={idx}
+          ref={(el) => {
+            birdRefs.current[idx] = el;
+          }}
+          scale={0.78}
+        >
+          {/* Chestnut-Brown Back & Torso */}
+          <mesh rotation={[Math.PI / 2, 0, 0]} scale={[0.85, 1.5, 0.75]}>
+            <sphereGeometry args={[0.18, 10, 10]} />
+            <meshStandardMaterial color="#B47B48" roughness={0.6} />
+          </mesh>
+          {/* Turquoise Head */}
+          <mesh position={[0, 0.06, 0.24]}>
+            <sphereGeometry args={[0.11, 10, 10]} />
+            <meshStandardMaterial color="#38BDF8" roughness={0.5} />
+          </mesh>
+          {/* Beak */}
+          <mesh position={[0, 0.05, 0.37]} rotation={[Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.035, 0.14, 6]} />
+            <meshStandardMaterial color="#1E293B" roughness={0.4} />
+          </mesh>
+          {/* Fanned Turquoise & White-Tipped Tail */}
+          <mesh position={[0, 0.02, -0.34]} rotation={[0.1, 0, 0]}>
+            <boxGeometry args={[0.24, 0.02, 0.32]} />
+            <meshStandardMaterial color="#0284C7" roughness={0.5} />
+          </mesh>
+
+          {/* Left Articulated Wing (Turquoise Inner + Indigo Outer Tips) */}
+          <group
+            ref={(el) => {
+              leftWingRefs.current[idx] = el;
+            }}
+            position={[0.1, 0.05, 0.02]}
+          >
+            <mesh position={[0.24, 0, 0]} rotation={[0, -0.15, 0]}>
+              <boxGeometry args={[0.48, 0.025, 0.22]} />
+              <meshStandardMaterial color="#0EA5E9" roughness={0.5} />
+            </mesh>
+            <mesh position={[0.56, 0, -0.04]} rotation={[0, -0.35, 0]}>
+              <boxGeometry args={[0.32, 0.02, 0.18]} />
+              <meshStandardMaterial color="#1E3A8A" roughness={0.5} />
+            </mesh>
+          </group>
+
+          {/* Right Articulated Wing */}
+          <group
+            ref={(el) => {
+              rightWingRefs.current[idx] = el;
+            }}
+            position={[-0.1, 0.05, 0.02]}
+          >
+            <mesh position={[-0.24, 0, 0]} rotation={[0, 0.15, 0]}>
+              <boxGeometry args={[0.48, 0.025, 0.22]} />
+              <meshStandardMaterial color="#0EA5E9" roughness={0.5} />
+            </mesh>
+            <mesh position={[-0.56, 0, -0.04]} rotation={[0, 0.35, 0]}>
+              <boxGeometry args={[0.32, 0.02, 0.18]} />
+              <meshStandardMaterial color="#1E3A8A" roughness={0.5} />
+            </mesh>
+          </group>
+        </group>
+      ))}
     </group>
   );
 }
@@ -448,13 +651,53 @@ export function DetailedIslandBase({
   position,
   radius = 4.8,
   topColor = "#7CB342",
-  sandColor = "#E6CFA9",
+  sandColor = "#EED5AC",
 }: {
   position: [number, number, number];
   radius?: number;
   topColor?: string;
   sandColor?: string;
 }) {
+  // Sloping sandy beach profile (LatheGeometry) so the boat can beach 50% onto the sand naturally
+  const beachGeometry = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0, 0.44),
+      new THREE.Vector2(radius * 0.82, 0.42),
+      new THREE.Vector2(radius * 0.94, 0.3),
+      new THREE.Vector2(radius * 1.12, 0.06),
+      new THREE.Vector2(radius * 1.24, -0.24),
+    ];
+    return new THREE.LatheGeometry(pts, 40);
+  }, [radius]);
+
+  const shoreRocks = useMemo(
+    () =>
+      Array.from({ length: 16 }, (_, i) => {
+        const a = (i / 16) * Math.PI * 2 + (i % 3) * 0.14;
+        const r = radius * (1.02 + (i % 2) * 0.08);
+        return {
+          pos: [Math.cos(a) * r, 0.08, Math.sin(a) * r] as [number, number, number],
+          scale: [0.36 + (i % 3) * 0.12, 0.22 + (i % 2) * 0.08, 0.3 + (i % 4) * 0.06] as [
+            number,
+            number,
+            number,
+          ],
+          rotY: a * 1.7,
+        };
+      }),
+    [radius]
+  );
+
+  const grassTufts = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2 + 0.25;
+        const r = radius * 0.9;
+        return [Math.cos(a) * r, 0.32, Math.sin(a) * r] as [number, number, number];
+      }),
+    [radius]
+  );
+
   const flowerBeds = useMemo(
     () =>
       [0, 1, 2, 3, 4, 5].map((i) => {
@@ -470,18 +713,38 @@ export function DetailedIslandBase({
 
   return (
     <group position={position}>
-      <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[radius, radius * 1.18, 0.42, 36]} />
-        <meshStandardMaterial color={sandColor} roughness={0.88} />
+      {/* Natural Sloping Sandy Beach Dome */}
+      <mesh geometry={beachGeometry}>
+        <meshStandardMaterial color={sandColor} roughness={0.92} />
       </mesh>
-      <mesh position={[0, 0.28, 0]}>
-        <cylinderGeometry args={[radius * 0.91, radius * 0.94, 0.22, 36]} />
-        <meshStandardMaterial color="#D6BC96" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.4, 0]}>
-        <cylinderGeometry args={[radius * 0.85, radius * 0.88, 0.14, 36]} />
+      {/* Lush Courtyard Lawn */}
+      <mesh position={[0, 0.41, 0]}>
+        <cylinderGeometry args={[radius * 0.82, radius * 0.85, 0.12, 36]} />
         <meshStandardMaterial color={topColor} roughness={0.82} />
       </mesh>
+      {/* Natural Shoreline Boulders & Rocks (Image 1 style) */}
+      {shoreRocks.map((rock, idx) => (
+        <mesh
+          key={`rock-${idx}`}
+          position={rock.pos}
+          scale={rock.scale}
+          rotation={[0.2, rock.rotY, 0.1]}
+        >
+          <dodecahedronGeometry args={[1, 0]} />
+          <meshStandardMaterial
+            color={idx % 2 === 0 ? "#B8B0A4" : "#9E9589"}
+            roughness={0.88}
+          />
+        </mesh>
+      ))}
+      {/* Coastal Grass Tufts on Sand */}
+      {grassTufts.map((pos, idx) => (
+        <mesh key={`tuft-${idx}`} position={pos}>
+          <coneGeometry args={[0.14, 0.28, 5]} />
+          <meshStandardMaterial color="#65A30D" roughness={0.85} />
+        </mesh>
+      ))}
+      {/* Marigold & Rose Garden Shrubs */}
       {flowerBeds.map((pos, idx) => (
         <group key={idx} position={pos}>
           <mesh>
@@ -847,6 +1110,360 @@ export function PleatedSilkBackdrop({
           <meshStandardMaterial color="#D4A349" metalness={0.7} roughness={0.28} />
         </mesh>
       </group>
+    </group>
+  );
+}
+
+function CrystalChandelier({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number];
+  scale?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (ref.current) {
+      ref.current.rotation.y = clock.getElapsedTime() * 0.18;
+    }
+  });
+
+  return (
+    <group ref={ref} position={position} scale={scale}>
+      <mesh position={[0, 0.45, 0]}>
+        <cylinderGeometry args={[0.02, 0.02, 0.9, 8]} />
+        <meshStandardMaterial color="#E5C178" metalness={0.85} />
+      </mesh>
+      <mesh position={[0, 0.08, 0]}>
+        <cylinderGeometry args={[0.42, 0.24, 0.22, 16]} />
+        <meshStandardMaterial
+          color="#FFFBEB"
+          emissive="#FDE68A"
+          emissiveIntensity={1.5}
+          roughness={0.15}
+        />
+      </mesh>
+      <mesh position={[0, -0.14, 0]}>
+        <cylinderGeometry args={[0.26, 0.1, 0.22, 14]} />
+        <meshStandardMaterial
+          color="#FEF3C7"
+          emissive="#FBBF24"
+          emissiveIntensity={1.7}
+          roughness={0.15}
+        />
+      </mesh>
+      <mesh position={[0, -0.32, 0]}>
+        <sphereGeometry args={[0.09, 10, 10]} />
+        <meshStandardMaterial color="#FFFBEB" emissive="#FDE68A" emissiveIntensity={2.0} />
+      </mesh>
+    </group>
+  );
+}
+
+function FloralArchBand({
+  position,
+  radius = 1.4,
+  count = 18,
+}: {
+  position: [number, number, number];
+  radius?: number;
+  count?: number;
+}) {
+  const blossoms = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const a = (i / (count - 1)) * Math.PI;
+        return {
+          pos: [Math.cos(a) * radius, Math.sin(a) * radius, 0] as [number, number, number],
+          color: i % 3 === 0 ? "#B91C1C" : i % 3 === 1 ? "#FFFDF7" : "#FDE68A",
+          size: i % 2 === 0 ? 0.13 : 0.1,
+        };
+      }),
+    [radius, count]
+  );
+
+  return (
+    <group position={position}>
+      <mesh>
+        <torusGeometry args={[radius, 0.04, 8, 28, Math.PI]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.8} />
+      </mesh>
+      {blossoms.map((b, idx) => (
+        <mesh key={idx} position={b.pos}>
+          <sphereGeometry args={[b.size, 8, 8]} />
+          <meshStandardMaterial color={b.color} roughness={0.55} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function GoldRodCluster({
+  position,
+  height = 3.2,
+}: {
+  position: [number, number, number];
+  height?: number;
+}) {
+  const rods = useMemo(
+    () => [-0.24, -0.16, -0.08, 0, 0.08, 0.16, 0.24],
+    []
+  );
+  return (
+    <group position={position}>
+      {rods.map((x, idx) => (
+        <mesh key={idx} position={[x, height / 2, (idx % 2) * 0.05]}>
+          <cylinderGeometry args={[0.025, 0.025, height, 6]} />
+          <meshStandardMaterial color="#E5C178" metalness={0.85} roughness={0.22} />
+        </mesh>
+      ))}
+      {/* Floral Vine Collar */}
+      {[0.35, 0.65, 0.92].map((f, idx) => (
+        <mesh key={`v-${idx}`} position={[0, height * f, 0.04]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.28, 0.06, 8, 14]} />
+          <meshStandardMaterial color={idx % 2 === 0 ? "#B91C1C" : "#FFFDF7"} roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Pixel-accurate 3D Reception Stage Pavilion inspired by the uploaded reference photo:
+ * Green grass aisle & 5 steps, red/white rose borders, gold-sash guest chairs,
+ * raised stage balustrade, twin flared ivory lotus trumpet canopies overflowing with
+ * red/white roses, crystal chandeliers, dark velvet backdrop, candlelight wall,
+ * fluted gold rod pillars, white urn vases, gold side tables, and royal loveseat.
+ */
+export function ReceptionPalaceStage({
+  position = [0, 0, 0],
+}: {
+  position?: [number, number, number];
+}) {
+  const trumpetGeometry = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.28, 0.0),
+      new THREE.Vector2(0.32, 0.9),
+      new THREE.Vector2(0.55, 1.8),
+      new THREE.Vector2(1.15, 2.55),
+      new THREE.Vector2(2.1, 3.05),
+      new THREE.Vector2(2.45, 3.25),
+    ];
+    return new THREE.LatheGeometry(pts, 28);
+  }, []);
+
+  const canopyRoses = useMemo(
+    () =>
+      Array.from({ length: 28 }, (_, i) => {
+        const a = (i / 28) * Math.PI * 2;
+        return {
+          pos: [Math.cos(a) * 2.42, 3.28, Math.sin(a) * 2.42] as [number, number, number],
+          color: i % 3 === 0 ? "#B91C1C" : i % 3 === 1 ? "#FFFDF7" : "#F43F5E",
+        };
+      }),
+    []
+  );
+
+  const aisleFlowers = useMemo(() => {
+    const items: { pos: [number, number, number]; color: string }[] = [];
+    for (let i = 0; i < 12; i++) {
+      const z = 1.8 + i * 0.34;
+      const c = i % 3 === 0 ? "#B91C1C" : i % 3 === 1 ? "#FFFDF7" : "#FDE68A";
+      items.push({ pos: [-1.05, 0.56, z], color: c });
+      items.push({ pos: [1.05, 0.56, z], color: c });
+    }
+    return items;
+  }, []);
+
+  const chairCoords = useMemo(() => {
+    const coords: [number, number, number][] = [];
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        coords.push([-1.75 - col * 0.72, 0.45, 2.5 + row * 1.0]);
+        coords.push([1.75 + col * 0.72, 0.45, 2.5 + row * 1.0]);
+      }
+    }
+    return coords;
+  }, []);
+
+  return (
+    <group position={position}>
+      {/* Green Grass Walkway Aisle & 5 Stepped Grass Stairs */}
+      <mesh position={[0, 0.46, 3.6]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.0, 4.4]} />
+        <meshStandardMaterial color="#3F6212" roughness={0.9} />
+      </mesh>
+      {[0, 1, 2, 3, 4].map((s) => (
+        <mesh key={`step-${s}`} position={[0, 0.5 + s * 0.1, 1.4 - s * 0.25]}>
+          <boxGeometry args={[2.1, 0.1, 0.28]} />
+          <meshStandardMaterial color="#4D7C0F" roughness={0.88} />
+        </mesh>
+      ))}
+
+      {/* Dense Floral Borders Along Grass Aisle */}
+      {aisleFlowers.map((f, idx) => (
+        <mesh key={`af-${idx}`} position={f.pos}>
+          <sphereGeometry args={[0.12, 8, 8]} />
+          <meshStandardMaterial color={f.color} roughness={0.55} />
+        </mesh>
+      ))}
+
+      {/* Ivory & Gold-Sash Guest Banquet Chairs */}
+      {chairCoords.map((pos, idx) => (
+        <group key={`chair-${idx}`} position={pos}>
+          <mesh position={[0, 0.22, 0]}>
+            <boxGeometry args={[0.42, 0.42, 0.42]} />
+            <meshStandardMaterial color="#F5EFE2" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 0.56, 0.18]}>
+            <boxGeometry args={[0.4, 0.42, 0.08]} />
+            <meshStandardMaterial color="#FAF7F0" roughness={0.7} />
+          </mesh>
+          {/* Golden Bow Sash */}
+          <mesh position={[0, 0.54, 0.23]}>
+            <boxGeometry args={[0.42, 0.1, 0.04]} />
+            <meshStandardMaterial color="#D4AF37" metalness={0.5} roughness={0.35} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Raised Stage Platform + White Balustrade Parapets */}
+      <mesh position={[0, 0.72, -0.9]}>
+        <boxGeometry args={[9.8, 0.52, 4.2]} />
+        <meshStandardMaterial color="#F4EFE6" roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0.99, -0.9]}>
+        <boxGeometry args={[9.6, 0.04, 4.0]} />
+        <meshStandardMaterial color="#365314" roughness={0.9} />
+      </mesh>
+      {/* Left & Right White Balustrade Walls + Top Floral Border */}
+      {[-3.0, 3.0].map((x, idx) => (
+        <group key={`bal-${idx}`} position={[x, 1.05, 1.12]}>
+          <mesh>
+            <boxGeometry args={[3.6, 0.35, 0.18]} />
+            <meshStandardMaterial color="#FAF7F0" roughness={0.55} />
+          </mesh>
+          {[-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5].map((fx, fIdx) => (
+            <mesh key={fIdx} position={[fx, 0.24, 0]}>
+              <sphereGeometry args={[0.14, 8, 8]} />
+              <meshStandardMaterial
+                color={fIdx % 2 === 0 ? "#B91C1C" : "#FFFDF7"}
+                roughness={0.55}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Dark Velvet Stage Backdrop Wall */}
+      <mesh position={[0, 2.95, -2.85]}>
+        <boxGeometry args={[10.2, 4.1, 0.15]} />
+        <meshStandardMaterial color="#141115" roughness={0.92} />
+      </mesh>
+
+      {/* Warm-Lit Garden Trees Behind Stage */}
+      {[-3.8, -1.5, 1.5, 3.8].map((x, idx) => (
+        <mesh key={`bg-tree-${idx}`} position={[x, 4.9, -3.3]}>
+          <sphereGeometry args={[1.35, 12, 10]} />
+          <meshStandardMaterial
+            color="#365314"
+            emissive="#84CC16"
+            emissiveIntensity={0.22}
+            roughness={0.85}
+          />
+        </mesh>
+      ))}
+
+      {/* Twin Iconic Flared Ivory Lotus Trumpet Canopies */}
+      {[-1.85, 1.85].map((x, idx) => (
+        <group key={`trumpet-${idx}`} position={[x, 1.02, -0.6]}>
+          <mesh geometry={trumpetGeometry}>
+            <meshStandardMaterial color="#F4EBDC" roughness={0.5} side={THREE.DoubleSide} />
+          </mesh>
+          {canopyRoses.map((r, rIdx) => (
+            <mesh key={rIdx} position={r.pos}>
+              <sphereGeometry args={[0.15, 8, 8]} />
+              <meshStandardMaterial color={r.color} roughness={0.55} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Grand Central Crystal Chandelier & Arch Chandeliers */}
+      <CrystalChandelier position={[0, 3.65, -0.35]} scale={1.15} />
+      <CrystalChandelier position={[0, 2.75, -1.5]} scale={0.78} />
+      <CrystalChandelier position={[-3.7, 2.9, -1.2]} scale={0.75} />
+      <CrystalChandelier position={[3.7, 2.9, -1.2]} scale={0.75} />
+
+      {/* Central Floral Arch + Candlelight Wall + Royal Loveseat */}
+      <FloralArchBand position={[0, 1.8, -1.65]} radius={1.45} count={20} />
+      {[-1.1, -0.85, -0.6, -0.35, 0, 0.35, 0.6, 0.85, 1.1].map((cx, idx) => (
+        <group key={`candle-${idx}`} position={[cx, 1.02, -2.45]}>
+          <mesh position={[0, 0.45 + (idx % 3) * 0.14, 0]}>
+            <cylinderGeometry args={[0.025, 0.025, 0.9 + (idx % 3) * 0.28, 6]} />
+            <meshStandardMaterial color="#FFFBEB" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0.94 + (idx % 3) * 0.14, 0]}>
+            <sphereGeometry args={[0.045, 6, 6]} />
+            <meshBasicMaterial color="#FDE047" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Royal Carved Gold & Ivory Loveseat */}
+      <group position={[0, 1.02, -1.75]}>
+        <mesh position={[0, 0.26, 0]}>
+          <boxGeometry args={[1.9, 0.22, 0.72]} />
+          <meshStandardMaterial color="#FAF7F0" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.65, -0.28]}>
+          <cylinderGeometry args={[0.68, 0.82, 0.14, 16]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.7} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.68, -0.26]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.62, 0.75, 0.12, 16]} />
+          <meshStandardMaterial color="#FAF7F0" roughness={0.6} />
+        </mesh>
+      </group>
+
+      {/* Fluted Gold Rod Clusters + White Urns + Gold Side Console Tables */}
+      <GoldRodCluster position={[-1.9, 1.02, -1.15]} height={3.2} />
+      <GoldRodCluster position={[1.9, 1.02, -1.15]} height={3.2} />
+
+      {[-2.5, 2.5].map((x, idx) => (
+        <group key={`urn-${idx}`} position={[x, 1.02, -0.7]}>
+          <mesh position={[0, 0.55, 0]}>
+            <cylinderGeometry args={[0.26, 0.18, 1.05, 14]} />
+            <meshStandardMaterial color="#FAF7F0" roughness={0.45} />
+          </mesh>
+          <mesh position={[0, 1.22, 0]}>
+            <sphereGeometry args={[0.36, 10, 10]} />
+            <meshStandardMaterial color="#FFFDF7" roughness={0.7} />
+          </mesh>
+        </group>
+      ))}
+
+      {[-3.7, 3.7].map((x, idx) => (
+        <group key={`wing-table-${idx}`} position={[x, 1.02, -1.3]}>
+          <FloralArchBand position={[0, 0.9, -0.1]} radius={1.05} count={14} />
+          <mesh position={[0, 0.68, 0]}>
+            <boxGeometry args={[1.1, 0.1, 0.55]} />
+            <meshStandardMaterial color="#D4AF37" metalness={0.75} roughness={0.25} />
+          </mesh>
+          {[-0.44, 0.44].map((lx, lIdx) => (
+            <mesh key={lIdx} position={[lx, 0.34, 0]}>
+              <cylinderGeometry args={[0.04, 0.03, 0.68, 8]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.75} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.88, 0]}>
+            <sphereGeometry args={[0.28, 10, 10]} />
+            <meshStandardMaterial color="#FFFDF7" roughness={0.7} />
+          </mesh>
+        </group>
+      ))}
+
+      <pointLight position={[0, 3.4, 0.6]} intensity={16} color="#FFE4B5" distance={18} />
     </group>
   );
 }

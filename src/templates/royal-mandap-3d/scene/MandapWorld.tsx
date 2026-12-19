@@ -13,11 +13,13 @@ import {
   DiyaFlame,
   ElephantCarvedPillar,
   FloralChandelier,
+  FlyingBirds,
   HavanFire,
   LotusCluster,
   MarigoldGarland,
   MograFloralCurtain,
   PleatedSilkBackdrop,
+  ReceptionPalaceStage,
   RoyalPalmTree,
   RoyalWeddingSofa,
   SwayingDrape,
@@ -199,10 +201,18 @@ function RipplingLake({
   );
 }
 
+const ISLAND_BOUNDS = [
+  { x: -6, z: 22, r: 4.8 },
+  { x: 8, z: 10, r: 5.0 },
+  { x: -7, z: -2, r: 5.77 },
+  { x: 7, z: -14, r: 5.6 },
+  { x: -3, z: -26, r: 5.46 },
+];
+
 /**
- * Realistic Indian Shikara / Royal Wooden Boat with tapered Lathe/sculpted hull,
- * velvet benches, brass canopy, hanging lantern, oars, and physics-driven
- * wave buoyancy, pitch, and turn-banking.
+ * Realistic Indian/Tropical Wooden Sailboat (Image 1 style: blue-and-wood hull,
+ * tall mast, rigging lines, billowing saffron-orange triangular sail) with hard
+ * island collision clamping and 50%-on-sand beaching physics.
  */
 function RoyalBoat({
   progressRef,
@@ -212,20 +222,22 @@ function RoyalBoat({
   boatPosRef: React.MutableRefObject<THREE.Vector3>;
 }) {
   const boatRef = useRef<THREE.Group>(null);
+  const sailRef = useRef<THREE.Mesh>(null);
   const leftOarRef = useRef<THREE.Mesh>(null);
   const rightOarRef = useRef<THREE.Mesh>(null);
   const smoothed = useRef(0);
   const currentRoll = useRef(0);
 
+  // Waypoints keep the boat in open water and kiss the outer sandy beaches (~50% on sand)
   const boatCurve = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(1.5, 0.0, 30),
-        new THREE.Vector3(-1.2, 0.0, 21),
-        new THREE.Vector3(3.2, 0.0, 10),
-        new THREE.Vector3(-2.4, 0.0, -2),
-        new THREE.Vector3(2.8, 0.0, -14),
-        new THREE.Vector3(-0.6, 0.0, -22),
+        new THREE.Vector3(1.8, 0.0, 31.5),
+        new THREE.Vector3(-0.9, 0.0, 22.8), // Kisses Island 1 outer sand shore
+        new THREE.Vector3(2.8, 0.0, 11.4),  // Kisses Island 2 outer sand shore
+        new THREE.Vector3(-1.1, 0.0, -0.5), // Kisses Island 3 outer sand shore
+        new THREE.Vector3(1.2, 0.0, -13.2), // Kisses Island 4 outer sand shore
+        new THREE.Vector3(0.4, 0.0, -21.2), // Kisses Island 5 outer sand shore
       ]),
     []
   );
@@ -247,17 +259,52 @@ function RoyalBoat({
     const nextT = Math.min(1, t + 0.03);
     const nextTan = boatCurve.getTangentAt(nextT);
 
-    // Buoyancy: sample real wave height at bow, stern, and center
-    const hCenter = sampleWaterHeight(pos.x, pos.z, tClock);
-    const hBow = sampleWaterHeight(pos.x + tan.x * 1.1, pos.z + tan.z * 1.1, tClock);
-    const hStern = sampleWaterHeight(pos.x - tan.x * 1.1, pos.z - tan.z * 1.1, tClock);
+    // Hard collision & 50%-on-sand beaching physics against all 5 islands
+    let bx = pos.x;
+    let bz = pos.z;
+    let maxSandHeight = -1;
+    let maxBeachedFactor = 0;
 
-    // Turn curvature for realistic boat banking / roll physics
+    for (const isl of ISLAND_BOUNDS) {
+      const dx = bx - isl.x;
+      const dz = bz - isl.z;
+      const dist = Math.hypot(dx, dz) || 0.001;
+      const minSafeDist = isl.r * 0.96; // Bow can reach 50% onto sand, never inside lawn/mandap
+      const outerSandDist = isl.r * 1.24;
+
+      if (dist < minSafeDist) {
+        bx = isl.x + (dx / dist) * minSafeDist;
+        bz = isl.z + (dz / dist) * minSafeDist;
+      }
+
+      const clampedDist = Math.hypot(bx - isl.x, bz - isl.z);
+      if (clampedDist <= outerSandDist) {
+        const factor = THREE.MathUtils.clamp(
+          (outerSandDist - clampedDist) / (outerSandDist - minSafeDist),
+          0,
+          1
+        );
+        const sandY = factor * 0.24;
+        if (sandY > maxSandHeight) {
+          maxSandHeight = sandY;
+          maxBeachedFactor = factor;
+        }
+      }
+    }
+
+    // Buoyancy when on water vs grounded gently on sloping sand
+    const hCenter = sampleWaterHeight(bx, bz, tClock);
+    const hBow = sampleWaterHeight(bx + tan.x * 1.1, bz + tan.z * 1.1, tClock);
+    const hStern = sampleWaterHeight(bx - tan.x * 1.1, bz - tan.z * 1.1, tClock);
+    const finalY = Math.max(hCenter + 0.06, maxSandHeight + 0.05);
+
     const turnCross = tan.x * nextTan.z - tan.z * nextTan.x;
+    const waterRoll =
+      turnCross * 1.5 * Math.sign(velocity || 1) + Math.sin(tClock * 1.8) * 0.035;
     const targetRoll = THREE.MathUtils.clamp(
-      turnCross * 1.6 * Math.sign(velocity || 1) + Math.sin(tClock * 1.8) * 0.035,
-      -0.28,
-      0.28
+      waterRoll * (1 - maxBeachedFactor * 0.7),
+      -0.25,
+      0.25
     );
     currentRoll.current = THREE.MathUtils.lerp(
       currentRoll.current,
@@ -265,18 +312,21 @@ function RoyalBoat({
       Math.min(1, delta * 5)
     );
 
-    boatRef.current.position.set(pos.x, hCenter + 0.06, pos.z);
+    boatRef.current.position.set(bx, finalY, bz);
     boatPosRef.current.copy(boatRef.current.position);
 
-    const lookTarget = new THREE.Vector3(pos.x + tan.x, hCenter + 0.06, pos.z + tan.z);
+    const lookTarget = new THREE.Vector3(bx + tan.x, finalY, bz + tan.z);
     boatRef.current.lookAt(lookTarget);
 
-    // Apply physical wave pitch + turn banking roll
-    const wavePitch = Math.atan2(hBow - hStern, 2.2) - velocity * 0.45;
-    boatRef.current.rotateX(-wavePitch);
+    // Nose pitches slightly up when beached 50% on sloping sand
+    const wavePitch = Math.atan2(hBow - hStern, 2.2) - velocity * 0.4;
+    const beachPitch = maxBeachedFactor * 0.14;
+    boatRef.current.rotateX(-(wavePitch * (1 - maxBeachedFactor * 0.6) + beachPitch));
     boatRef.current.rotateZ(currentRoll.current);
 
-    // Gentle rowing oar animation
+    if (sailRef.current) {
+      sailRef.current.rotation.y = Math.sin(tClock * 1.9) * 0.08;
+    }
     const rowSpeed = 2.0 + Math.min(6, Math.abs(velocity) * 80);
     if (leftOarRef.current && rightOarRef.current) {
       leftOarRef.current.rotation.x = Math.sin(tClock * rowSpeed) * 0.35;
@@ -286,66 +336,52 @@ function RoyalBoat({
 
   return (
     <group ref={boatRef}>
-      {/* Sculpted Wooden Lower Hull (Keel + Tapered Bow/Stern) */}
-      <mesh position={[0, 0.14, 0]} scale={[1, 0.55, 2.4]}>
+      {/* Blue-Painted Wooden Lower Hull (Image 1 style) */}
+      <mesh position={[0, 0.14, 0]} scale={[1, 0.55, 2.35]}>
         <sphereGeometry args={[0.62, 16, 12]} />
-        <meshStandardMaterial color="#5C1D13" roughness={0.55} />
+        <meshStandardMaterial color="#1E5F8A" roughness={0.5} />
       </mesh>
-      {/* Teak Deck Plank Floor */}
-      <mesh position={[0, 0.25, 0]} scale={[0.92, 0.12, 2.1]}>
+      {/* Warm Teak Deck Plank Floor */}
+      <mesh position={[0, 0.26, 0]} scale={[0.92, 0.12, 2.05]}>
         <cylinderGeometry args={[0.52, 0.45, 0.5, 16]} />
-        <meshStandardMaterial color="#92400E" roughness={0.65} />
+        <meshStandardMaterial color="#A16236" roughness={0.65} />
       </mesh>
-      {/* Curved Golden Gunwale Rail */}
-      <mesh position={[0, 0.33, 0]} scale={[0.96, 0.16, 2.25]} rotation={[Math.PI / 2, 0, 0]}>
+      {/* Curved Golden-Wood Gunwale Rail */}
+      <mesh position={[0, 0.34, 0]} scale={[0.96, 0.16, 2.2]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.52, 0.06, 10, 24]} />
-        <meshStandardMaterial color="#D4AF37" metalness={0.8} roughness={0.22} />
+        <meshStandardMaterial color="#D4A349" metalness={0.5} roughness={0.32} />
       </mesh>
-      {/* Raised Shikara Pointed Prow */}
-      <mesh position={[0, 0.55, 1.42]} rotation={[0.55, 0, 0]}>
-        <coneGeometry args={[0.14, 0.65, 8]} />
-        <meshStandardMaterial color="#D4AF37" metalness={0.82} roughness={0.2} />
+      {/* Raised Pointed Prow */}
+      <mesh position={[0, 0.52, 1.38]} rotation={[0.55, 0, 0]}>
+        <coneGeometry args={[0.13, 0.58, 8]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.75} roughness={0.25} />
       </mesh>
-      {/* Velvet Cushioned Seats */}
-      <mesh position={[0, 0.34, -0.35]}>
-        <boxGeometry args={[0.68, 0.12, 0.5]} />
-        <meshStandardMaterial color="#9D174D" roughness={0.8} />
+      {/* Tall Wooden Sail Mast */}
+      <mesh position={[0, 1.55, 0.05]}>
+        <cylinderGeometry args={[0.032, 0.05, 2.55, 8]} />
+        <meshStandardMaterial color="#6D4C3D" roughness={0.75} />
       </mesh>
-      <mesh position={[0, 0.34, 0.35]}>
-        <boxGeometry args={[0.68, 0.12, 0.5]} />
-        <meshStandardMaterial color="#9D174D" roughness={0.8} />
+      {/* Horizontal Boom */}
+      <mesh position={[0, 0.72, -0.45]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.024, 0.028, 1.15, 8]} />
+        <meshStandardMaterial color="#6D4C3D" roughness={0.75} />
       </mesh>
-      {/* Royal Brass Canopy Posts & Scalloped Silk Roof */}
-      {[
-        [-0.36, 0.72, -0.55],
-        [0.36, 0.72, -0.55],
-        [-0.36, 0.72, 0.35],
-        [0.36, 0.72, 0.35],
-      ].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]}>
-          <cylinderGeometry args={[0.025, 0.03, 0.78, 8]} />
-          <meshStandardMaterial color="#E5C178" metalness={0.82} />
-        </mesh>
-      ))}
-      <mesh position={[0, 1.16, -0.1]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[0.7, 0.36, 4]} />
-        <meshStandardMaterial color="#8B1E24" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 1.38, -0.1]}>
-        <sphereGeometry args={[0.07, 10, 10]} />
-        <meshStandardMaterial color="#D4AF37" metalness={0.85} />
+      {/* Vibrant Saffron-Orange Billowing Sail (Image 1 style) */}
+      <mesh ref={sailRef} position={[0, 1.65, -0.35]} rotation={[0, Math.PI / 2, 0]}>
+        <coneGeometry args={[0.62, 1.85, 3]} />
+        <meshStandardMaterial color="#F97316" roughness={0.55} side={THREE.DoubleSide} />
       </mesh>
       {/* Animated Rowing Oars */}
       <mesh ref={leftOarRef} position={[-0.58, 0.25, 0.1]} rotation={[0, 0, 0.75]}>
-        <cylinderGeometry args={[0.02, 0.03, 1.3, 6]} />
+        <cylinderGeometry args={[0.02, 0.03, 1.25, 6]} />
         <meshStandardMaterial color="#78350F" roughness={0.7} />
       </mesh>
       <mesh ref={rightOarRef} position={[0.58, 0.25, 0.1]} rotation={[0, 0, -0.75]}>
-        <cylinderGeometry args={[0.02, 0.03, 1.3, 6]} />
+        <cylinderGeometry args={[0.02, 0.03, 1.25, 6]} />
         <meshStandardMaterial color="#78350F" roughness={0.7} />
       </mesh>
       {/* Glowing Bow Diya Lantern */}
-      <DiyaFlame position={[0, 0.36, 1.05]} scale={0.95} />
+      <DiyaFlame position={[0, 0.36, 1.02]} scale={0.95} />
     </group>
   );
 }
@@ -489,6 +525,8 @@ function WeddingArchipelago({
       {lotusSpots.map((pos, i) => (
         <LotusCluster key={i} position={pos} />
       ))}
+
+      <FlyingBirds />
 
       <RoyalBoat progressRef={progressRef} boatPosRef={boatPosRef} />
 
@@ -773,37 +811,14 @@ function WeddingArchipelago({
         })}
       </group>
 
-      {/* ISLAND 5 ([-3, 0, -26]): DETAILED RECEPTION PALACE PAVILION & GHAT */}
-      <group position={[-3, 0, -26]}>
-        <DetailedIslandBase position={[0, 0, 0]} radius={5.2} topColor="#7CB342" />
-        <mesh position={[0, 0.35, 3.6]}>
-          <boxGeometry args={[2.6, 0.25, 1.4]} />
-          <meshStandardMaterial color="#DFCBB0" roughness={0.7} />
-        </mesh>
-        <mesh position={[0, 1.75, 0]}>
-          <boxGeometry args={[4.2, 2.6, 3.4]} />
-          <meshStandardMaterial color="#FAF0E1" roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 1.5, 1.73]}>
-          <planeGeometry args={[1.6, 2.0]} />
-          <meshStandardMaterial
-            color="#3B0B11"
-            emissive="#FFB74D"
-            emissiveIntensity={0.45}
-          />
-        </mesh>
-        <mesh position={[0, 3.5, 0]}>
-          <sphereGeometry args={[1.55, 24, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#D4AF37" metalness={0.75} roughness={0.22} />
-        </mesh>
-        <mesh position={[0, 5.2, 0]}>
-          <coneGeometry args={[0.18, 0.55, 12]} />
-          <meshStandardMaterial color="#F59E0B" metalness={0.85} />
-        </mesh>
-        <RoyalPalmTree position={[-3.2, 0.45, -1.8]} scale={1.05} />
-        <RoyalPalmTree position={[3.2, 0.45, -1.8]} scale={1.0} />
-        <DiyaFlame position={[-1.9, 0.48, 2.4]} scale={1.15} />
-        <DiyaFlame position={[1.9, 0.48, 2.4]} scale={1.15} />
+      {/* ISLAND 5 ([-3, 0, -26]): PIXEL-ACCURATE 3D RECEPTION STAGE PAVILION */}
+      <group position={[-3, 0, -26]} scale={0.78}>
+        <DetailedIslandBase position={[0, 0, 0]} radius={7.0} topColor="#4D7C0F" />
+        <ReceptionPalaceStage position={[0, 0.04, 0.2]} />
+        <RoyalPalmTree position={[-5.2, 0.45, -2.5]} scale={1.0} />
+        <RoyalPalmTree position={[5.2, 0.45, -2.5]} scale={1.0} />
+        <DiyaFlame position={[-1.4, 0.48, 5.4]} scale={1.0} />
+        <DiyaFlame position={[1.4, 0.48, 5.4]} scale={1.0} />
       </group>
     </>
   );

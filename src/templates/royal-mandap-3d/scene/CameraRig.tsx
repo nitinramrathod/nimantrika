@@ -27,7 +27,7 @@ export function CameraRig({ progressRef }: CameraRigProps) {
         new THREE.Vector3(-2, 7.8, 19),   // 0.36: Island 2 (Sangeet Garden at [8,0,10]) on right
         new THREE.Vector3(3.5, 6.8, 7.5), // 0.56: Island 3 (Sacred Mandap at [-7,0,-2]) on left
         new THREE.Vector3(-2.5, 6.8, -4.5), // 0.76: Island 4 (Couple Stage at [7,0,-14]) on right
-        new THREE.Vector3(5, 8.5, -15),   // 1.00: Island 5 (Reception Pavilion at [-3,0,-26])
+        new THREE.Vector3(2.2, 4.4, -15.5),  // 1.00: Reception Stage aisle view (Island 5 on left, card on right)
       ],
       false,
       "catmullrom",
@@ -41,7 +41,7 @@ export function CameraRig({ progressRef }: CameraRigProps) {
         new THREE.Vector3(6.2, 2.2, 10),
         new THREE.Vector3(-5.0, 2.2, -2),
         new THREE.Vector3(5.2, 2.5, -14),
-        new THREE.Vector3(-2.0, 2.2, -26),
+        new THREE.Vector3(-1.8, 2.1, -26.5),
       ],
       false,
       "catmullrom",
