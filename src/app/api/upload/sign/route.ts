@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAuthSession } from "@/lib/auth";
-import { generateSignedUploadParams } from "@/lib/cloudinary";
+import {
+  ensureCloudinaryFolder,
+  generateSignedUploadParams,
+} from "@/lib/cloudinary";
 
 export async function POST(req: Request) {
   try {
@@ -13,8 +16,9 @@ export async function POST(req: Request) {
     const folder =
       typeof body?.folder === "string" && body.folder.startsWith("nimantrika")
         ? body.folder
-        : `nimantrika/users/${session.user.id}`;
+        : `nimantrika/invitations`;
 
+    await ensureCloudinaryFolder(folder);
     const signed = generateSignedUploadParams(folder);
     return NextResponse.json(signed);
   } catch (error) {

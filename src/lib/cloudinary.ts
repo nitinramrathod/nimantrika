@@ -30,6 +30,19 @@ export interface SignedUploadParams {
 }
 
 /**
+ * Ensures a folder path exists in the Cloudinary Media Library (best-effort).
+ */
+export async function ensureCloudinaryFolder(folder: string): Promise<void> {
+  if (!folder) return;
+  try {
+    ensureCloudinaryConfigured();
+    await cloudinary.api.create_folder(folder);
+  } catch {
+    // Ignore if folder already exists or permissions restrict folder creation
+  }
+}
+
+/**
  * Generates signed upload parameters so the client can upload directly to Cloudinary
  * without ever exposing CLOUDINARY_API_SECRET.
  */
