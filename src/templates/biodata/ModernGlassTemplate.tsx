@@ -140,6 +140,11 @@ export function ModernGlassTemplate({
       {/* Futuristic Mesh & Aurora Backdrop */}
       <div
         aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-15"
+        style={{ backgroundImage: "url('/images/wedding/modern-glass-bg.jpg')" }}
+      />
+      <div
+        aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 opacity-30"
         style={{
           backgroundImage:

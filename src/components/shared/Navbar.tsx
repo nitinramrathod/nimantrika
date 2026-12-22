@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Sparkles, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { Sparkles, LayoutDashboard, LogOut, Menu, X, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import { SignOutConfirmModal } from "./SignOutConfirmModal";
 import { useState } from "react";
 
 export function Navbar() {
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/85 backdrop-blur-md">
@@ -52,16 +54,26 @@ export function Navbar() {
           <ThemeToggle />
           {status === "authenticated" && session?.user ? (
             <>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
-              >
-                <LayoutDashboard className="h-4 w-4 text-[var(--accent-gold)]" />
-                Dashboard
-              </Link>
+              {session.user.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
+                >
+                  <ShieldCheck className="h-4 w-4 text-[var(--accent-gold)]" />
+                  Admin Panel
+                </Link>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-[var(--accent-gold)]" />
+                  Dashboard
+                </Link>
+              )}
               <button
                 type="button"
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={() => setSignOutModalOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-[var(--text-muted)] transition hover:text-[var(--accent-royal)]"
               >
                 <LogOut className="h-4 w-4" />
@@ -115,15 +127,20 @@ export function Navbar() {
             {status === "authenticated" ? (
               <>
                 <Link
-                  href="/dashboard"
+                  href={session?.user?.role === "admin" ? "/admin" : "/dashboard"}
                   onClick={() => setOpen(false)}
                   className="font-semibold text-[var(--accent-royal)]"
                 >
-                  Go to Dashboard
+                  {session?.user?.role === "admin"
+                    ? "Go to Admin Panel"
+                    : "Go to Dashboard"}
                 </Link>
                 <button
                   type="button"
-                  onClick={() => signOut({ callbackUrl: "/" })}
+                  onClick={() => {
+                    setOpen(false);
+                    setSignOutModalOpen(true);
+                  }}
                   className="text-left text-[var(--text-muted)]"
                 >
                   Sign Out
@@ -150,6 +167,11 @@ export function Navbar() {
           </div>
         </div>
       )}
+      <SignOutConfirmModal
+        open={signOutModalOpen}
+        onCancel={() => setSignOutModalOpen(false)}
+        onConfirm={() => signOut({ callbackUrl: "/" })}
+      />
     </header>
   );
 }

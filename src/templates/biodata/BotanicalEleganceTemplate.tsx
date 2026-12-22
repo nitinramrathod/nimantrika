@@ -107,6 +107,12 @@ export function BotanicalEleganceTemplate({
     >
       <TemplateScrollProgress barClass="bg-gradient-to-r from-[#304B3A] via-[#87977B] to-[#D8A9A5]" />
 
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center opacity-20"
+        style={{ backgroundImage: "url('/images/wedding/botanical-floral-bg.jpg')" }}
+      />
+
       <svg
         viewBox="0 0 220 220"
         className="be-floral-sway pointer-events-none fixed -left-12 -top-12 z-0 h-72 w-72 text-[#87977B]/30"

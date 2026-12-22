@@ -5,6 +5,10 @@ import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
+import {
+  getEnvAdminCredentials,
+  verifyAdminCredentials,
+} from "@/lib/adminAuth";
 
 const providers: NextAuthOptions["providers"] = [
   CredentialsProvider({
@@ -16,6 +20,16 @@ const providers: NextAuthOptions["providers"] = [
     async authorize(credentials) {
       if (!credentials?.email || !credentials?.password) {
         throw new Error("Email and password are required");
+      }
+
+      if (verifyAdminCredentials(credentials.email, credentials.password)) {
+        const envAdmin = getEnvAdminCredentials();
+        return {
+          id: "admin",
+          name: "Nimantrika Admin",
+          email: envAdmin?.email || credentials.email.toLowerCase().trim(),
+          role: "admin" as const,
+        };
       }
 
       await connectDB();
@@ -41,6 +55,7 @@ const providers: NextAuthOptions["providers"] = [
         name: user.name,
         email: user.email,
         image: user.image,
+        role: "user" as const,
       };
     },
   }),
@@ -89,15 +104,25 @@ export const authOptions: NextAuthOptions = {
       }
       return true;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user?.id) {
         token.id = user.id;
+        token.role = user.role || "user";
+      }
+      if (trigger === "update" && session) {
+        if (typeof session.name === "string") token.name = session.name;
+        if (typeof session.image === "string") token.picture = session.image;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user && token.id) {
         session.user.id = token.id as string;
+      }
+      if (session.user) {
+        session.user.role = token.role || "user";
+        if (typeof token.name === "string") session.user.name = token.name;
+        if (typeof token.picture === "string") session.user.image = token.picture;
       }
       return session;
     },

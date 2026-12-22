@@ -122,7 +122,12 @@ export function RoyalHeritageTemplate({
       </svg>
 
       {/* FULL-SCREEN HERO BAND */}
-      <section className="relative z-10 flex min-h-[92vh] w-full flex-col justify-between border-b-4 border-[#C9A45C] bg-gradient-to-b from-[#FFF9EF] via-[#FAF0DD] to-[#EADCC5]/55 px-4 py-8 sm:px-10">
+      <section className="relative z-10 flex min-h-[92vh] w-full flex-col justify-between overflow-hidden border-b-4 border-[#C9A45C] bg-gradient-to-b from-[#FFF9EF] via-[#FAF0DD] to-[#EADCC5]/55 px-4 py-8 sm:px-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center opacity-15"
+          style={{ backgroundImage: "url('/images/wedding/royal-heritage-bg.jpg')" }}
+        />
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-[#C9A45C]/40 pb-4">
           <span className="font-royal text-xs font-bold tracking-[0.28em] text-[#641E32] uppercase">
             ॥ श्री गणेशाय नमः ॥

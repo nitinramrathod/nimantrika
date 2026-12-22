@@ -7,6 +7,7 @@ import { getAuthSession } from "@/lib/auth";
 import { formatEventDate, getInviteUrl } from "@/lib/utils";
 import { InvitationRenderer } from "@/templates/InvitationRenderer";
 import { InviteViewTracker } from "@/components/invite/InviteViewTracker";
+import { InvitationLoader } from "@/components/shared/InvitationLoader";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { TEMPLATE_REGISTRY } from "@/templates/registry";
 import type { InvitationData } from "@/types/invitation";
@@ -192,11 +193,7 @@ export default function PublicInvitePage({
 }) {
   return (
     <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FFFBF2] text-sm text-[#8B1E24]">
-          Unfolding your invitation...
-        </div>
-      }
+      fallback={<InvitationLoader message="Unfolding your royal invitation..." />}
     >
       <PublicInviteContent params={params} />
     </Suspense>

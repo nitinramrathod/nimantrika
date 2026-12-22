@@ -15,13 +15,20 @@ import {
   Calendar,
   Sparkles,
   Loader2,
+  UserCog,
 } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { formatEventDate, getInviteUrl } from "@/lib/utils";
 import { getTemplateById } from "@/templates/registry";
 import { QrModal } from "@/components/shared/QrModal";
+import { ProfileSettingsModal } from "@/components/dashboard/ProfileSettingsModal";
 import type { InvitationData } from "@/types/invitation";
 
 export function DashboardClient({ userName }: { userName: string }) {
+  const { data: session } = useSession();
+  const [displayName, setDisplayName] = useState(userName);
+  const [avatarUrl, setAvatarUrl] = useState<string>(session?.user?.image || "");
+  const [profileOpen, setProfileOpen] = useState(false);
   const [invitations, setInvitations] = useState<InvitationData[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -31,6 +38,11 @@ export function DashboardClient({ userName }: { userName: string }) {
     eventDate: string;
     occasionTitle: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (session?.user?.image) setAvatarUrl(session.user.image);
+    if (session?.user?.name) setDisplayName(session.user.name);
+  }, [session?.user?.image, session?.user?.name]);
 
   const loadInvitations = async () => {
     try {
@@ -78,25 +90,45 @@ export function DashboardClient({ userName }: { userName: string }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-8 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-bold tracking-[0.22em] text-[var(--accent-gold)] uppercase">
-            Nimantrika Studio
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-bold text-[var(--text-primary)]">
-            Namaste, {userName}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Manage your digital invitations, track views &amp; likes, and share QR codes.
-          </p>
+        <div className="flex items-center gap-4">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarUrl}
+              alt={displayName}
+              className="h-14 w-14 rounded-full border-2 border-[var(--accent-gold)] object-cover shadow-md"
+            />
+          ) : null}
+          <div>
+            <p className="text-xs font-bold tracking-[0.22em] text-[var(--accent-gold)] uppercase">
+              Nimantrika Studio
+            </p>
+            <h1 className="mt-1 font-display text-4xl font-bold text-[var(--text-primary)]">
+              Namaste, {displayName}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Manage your digital invitations, track views &amp; likes, and share QR codes.
+            </p>
+          </div>
         </div>
 
-        <Link
-          href="/dashboard/create"
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B1E24]/25 transition hover:brightness-110"
-        >
-          <Plus className="h-4 w-4" />
-          Create New Invitation
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setProfileOpen(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
+          >
+            <UserCog className="h-4 w-4 text-[var(--accent-gold)]" />
+            Profile &amp; Password
+          </button>
+          <Link
+            href="/dashboard/create"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#8B1E24]/25 transition hover:brightness-110"
+          >
+            <Plus className="h-4 w-4" />
+            Create New Invitation
+          </Link>
+        </div>
       </div>
 
       {!loading && invitations.length > 0 && (
@@ -280,6 +312,15 @@ export function DashboardClient({ userName }: { userName: string }) {
           })}
         </div>
       )}
+
+      <ProfileSettingsModal
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        onProfileUpdated={(p) => {
+          setDisplayName(p.name);
+          setAvatarUrl(p.image);
+        }}
+      />
 
       {qrTarget && (
         <QrModal

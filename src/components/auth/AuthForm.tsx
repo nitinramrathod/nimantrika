@@ -7,7 +7,7 @@ import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Eye, EyeOff } from "lucide-react";
 import {
   loginSchema,
   registerSchema,
@@ -24,6 +24,7 @@ interface AuthFormProps {
 export function AuthForm({ mode, callbackUrl = "/dashboard" }: AuthFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const isRegister = mode === "register";
   const {
@@ -64,7 +65,13 @@ export function AuthForm({ mode, callbackUrl = "/dashboard" }: AuthFormProps) {
         return;
       }
 
-      router.push(callbackUrl);
+      const sessionRes = await fetch("/api/auth/session");
+      const sessionJson = await sessionRes.json().catch(() => null);
+      if (sessionJson?.user?.role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push(callbackUrl);
+      }
       router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -130,12 +137,26 @@ export function AuthForm({ mode, callbackUrl = "/dashboard" }: AuthFormProps) {
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Password
             </label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              {...register("password")}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2.5 text-sm outline-none transition focus:border-[var(--accent-gold)]"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                {...register("password")}
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2.5 pr-11 text-sm outline-none transition focus:border-[var(--accent-gold)]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
             {errors.password && (
               <p className="mt-1 text-xs text-red-500">
                 {errors.password.message}

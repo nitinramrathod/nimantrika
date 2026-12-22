@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Edit3, Sparkles } from "lucide-react";
 import { TEMPLATE_REGISTRY } from "@/templates/registry";
 import { InvitationRenderer } from "@/templates/InvitationRenderer";
+import { InvitationLoader } from "@/components/shared/InvitationLoader";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { InvitationData, TemplateId } from "@/types/invitation";
 
@@ -77,11 +78,7 @@ export default function TemplatePreviewPage({
 }) {
   return (
     <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center text-sm text-[var(--text-muted)]">
-          Loading template preview...
-        </div>
-      }
+      fallback={<InvitationLoader message="Preparing template preview..." />}
     >
       <TemplatePreviewContent params={params} />
     </Suspense>

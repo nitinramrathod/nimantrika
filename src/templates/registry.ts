@@ -43,20 +43,20 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Arvind Deshmukh", relation: "Groom's Father", phone: "+919822011223" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80",
+        url: "/images/wedding/couple-royal-1.jpg",
         publicId: "sample-rh-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-rh-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-rh-bride",
       },
       galleryImages: [
-        { url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80", publicId: "sample-rh-1" },
-        { url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", publicId: "sample-rh-2" },
+        { url: "/images/wedding/royal-heritage-bg.jpg", publicId: "sample-rh-1" },
+        { url: "/images/wedding/couple-royal-1.jpg", publicId: "sample-rh-2" },
       ],
       themePreference: "light",
       hashtag: "#RohanKiMeera",
@@ -104,20 +104,20 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Karan Mehta", relation: "Host", phone: "+919820112233" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80",
+        url: "/images/wedding/udaipur-palace-bg.jpg",
         publicId: "sample-mm-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-mm-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-mm-bride",
       },
       galleryImages: [
-        { url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80", publicId: "sample-mm-1" },
-        { url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80", publicId: "sample-mm-2" },
+        { url: "/images/wedding/sangeet-nights-bg.jpg", publicId: "sample-mm-1" },
+        { url: "/images/wedding/modern-glass-bg.jpg", publicId: "sample-mm-2" },
       ],
       themePreference: "light",
       hashtag: "#ArjunAndRiya",
@@ -165,20 +165,20 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Vikram Khanna", relation: "Host", phone: "+919811199887" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80",
+        url: "/images/wedding/modern-glass-bg.jpg",
         publicId: "sample-mg-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-mg-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-mg-bride",
       },
       galleryImages: [
-        { url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80", publicId: "sample-mg-1" },
-        { url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80", publicId: "sample-mg-2" },
+        { url: "/images/wedding/udaipur-palace-bg.jpg", publicId: "sample-mg-1" },
+        { url: "/images/wedding/royal-mandap-bg.jpg", publicId: "sample-mg-2" },
       ],
       themePreference: "dark",
       hashtag: "#KabirKiTara",
@@ -226,20 +226,20 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Suresh Rao", relation: "Groom's Father", phone: "+919900223344" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1000&q=80",
+        url: "/images/wedding/botanical-floral-bg.jpg",
         publicId: "sample-be-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-be-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-be-bride",
       },
       galleryImages: [
-        { url: "https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=900&q=80", publicId: "sample-be-1" },
-        { url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=900&q=80", publicId: "sample-be-2" },
+        { url: "/images/wedding/haldi-marigold-bg.jpg", publicId: "sample-be-1" },
+        { url: "/images/wedding/botanical-floral-bg.jpg", publicId: "sample-be-2" },
       ],
       themePreference: "light",
       hashtag: "#IshanKiNaina",
@@ -287,20 +287,20 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Kabir Malhotra", relation: "Host", phone: "+919823011223" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80",
+        url: "/images/wedding/couple-royal-1.jpg",
         publicId: "sample-bco-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-bco-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-bco-bride",
       },
       galleryImages: [
-        { url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", publicId: "sample-bco-1" },
-        { url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80", publicId: "sample-bco-2" },
+        { url: "/images/wedding/couple-royal-1.jpg", publicId: "sample-bco-1" },
+        { url: "/images/wedding/royal-heritage-bg.jpg", publicId: "sample-bco-2" },
       ],
       themePreference: "light",
       hashtag: "#VeerWedsZara",
@@ -376,32 +376,32 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Rohan Sharma", relation: "Groom's Brother", phone: "+919829044556" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/royal-mandap-bg.jpg",
         publicId: "sample-mandap3d-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-mandap3d-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-mandap3d-bride",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/royal-heritage-bg.jpg",
           publicId: "sample-m3d-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/bride-royal.jpg",
           publicId: "sample-m3d-2",
         },
         {
-          url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/couple-royal-1.jpg",
           publicId: "sample-m3d-3",
         },
         {
-          url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/udaipur-palace-bg.jpg",
           publicId: "sample-m3d-4",
         },
       ],
@@ -486,24 +486,24 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         publicId: "sample-noor-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-noor-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-noor-bride",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/royal-mandap-bg.jpg",
           publicId: "sample-cn-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/royal-heritage-bg.jpg",
           publicId: "sample-cn-2",
         },
         {
-          url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/udaipur-palace-bg.jpg",
           publicId: "sample-cn-3",
         },
       ],
@@ -567,24 +567,24 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Mahesh Tiwari", relation: "Groom's Father", phone: "+919839011223" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/royal-mandap-bg.jpg",
         publicId: "sample-bc-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-bc-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-bc-bride",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/royal-heritage-bg.jpg",
           publicId: "sample-bc-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/couple-royal-1.jpg",
           publicId: "sample-bc-2",
         },
       ],
@@ -660,24 +660,24 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Raghav Sisodia", relation: "Host", phone: "+919829055667" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/udaipur-palace-bg.jpg",
         publicId: "sample-up-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-up-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-up-bride",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/sangeet-nights-bg.jpg",
           publicId: "sample-up-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/modern-glass-bg.jpg",
           publicId: "sample-up-2",
         },
       ],
@@ -747,24 +747,24 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Arvind Nair", relation: "Groom's Brother", phone: "+919845011223" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/sangeet-nights-bg.jpg",
         publicId: "sample-fs-hero",
       },
       partnerOneImage: {
-        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/groom-royal.jpg",
         publicId: "sample-fs-groom",
       },
       partnerTwoImage: {
-        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        url: "/images/wedding/bride-royal.jpg",
         publicId: "sample-fs-bride",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/haldi-marigold-bg.jpg",
           publicId: "sample-fs-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/botanical-floral-bg.jpg",
           publicId: "sample-fs-2",
         },
       ],
@@ -838,20 +838,20 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Rohan Sharma", relation: "Groom's Brother", phone: "+919829044556" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/royal-mandap-bg.jpg",
         publicId: "sample-royal-marigold-hero",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/royal-heritage-bg.jpg",
           publicId: "sample-rm-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/bride-royal.jpg",
           publicId: "sample-rm-2",
         },
         {
-          url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/couple-royal-1.jpg",
           publicId: "sample-rm-3",
         },
       ],
@@ -917,16 +917,16 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Siddharth Malhotra", relation: "Host", phone: "+919820199887" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/udaipur-palace-bg.jpg",
         publicId: "sample-modern-velvet-hero",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/sangeet-nights-bg.jpg",
           publicId: "sample-mv-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/modern-glass-bg.jpg",
           publicId: "sample-mv-2",
         },
       ],
@@ -992,16 +992,16 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
         { name: "Kavita Verma", relation: "Bride's Sister", phone: "+919811122334" },
       ],
       heroImage: {
-        url: "https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1200&q=80",
+        url: "/images/wedding/sangeet-nights-bg.jpg",
         publicId: "sample-floral-pastel-hero",
       },
       galleryImages: [
         {
-          url: "https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/haldi-marigold-bg.jpg",
           publicId: "sample-fp-1",
         },
         {
-          url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=900&q=80",
+          url: "/images/wedding/botanical-floral-bg.jpg",
           publicId: "sample-fp-2",
         },
       ],

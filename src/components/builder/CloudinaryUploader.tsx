@@ -8,12 +8,14 @@ import type { MediaAsset } from "@/types/invitation";
 interface CloudinaryUploaderProps {
   label: string;
   multiple?: boolean;
+  folder?: string;
   onUploaded: (asset: MediaAsset) => void;
 }
 
 export function CloudinaryUploader({
   label,
   multiple = false,
+  folder = "nimantrika/invitations",
   onUploaded,
 }: CloudinaryUploaderProps) {
   const [uploading, setUploading] = useState(false);
@@ -27,7 +29,7 @@ export function CloudinaryUploader({
       const signRes = await fetch("/api/upload/sign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folder: "nimantrika/invitations" }),
+        body: JSON.stringify({ folder }),
       });
       const signData = await signRes.json();
       if (!signRes.ok) {
