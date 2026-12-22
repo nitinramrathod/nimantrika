@@ -833,9 +833,9 @@ export function MandapWorld({
   galleryImages,
 }: MandapWorldProps) {
   return (
-    <div className="fixed inset-0 z-0 h-screen w-screen">
+    <div className="fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden">
       <Canvas
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: [2, 16, 40], fov: 44, near: 0.1, far: 180 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >

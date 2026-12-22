@@ -62,7 +62,7 @@ export function FestiveMinimalTemplate({
   return (
     <div
       ref={containerRef}
-      className="relative min-h-screen overflow-x-hidden bg-[#FAF8F5] text-[#1E293B] dark:bg-[#0F131A] dark:text-[#F1F5F9]"
+      className="relative min-h-screen overflow-x-clip bg-[#FAF8F5] text-[#1E293B] dark:bg-[#0F131A] dark:text-[#F1F5F9]"
     >
       <ThreeDParticleCanvas
         color="rgba(217, 93, 30, 0.5)"

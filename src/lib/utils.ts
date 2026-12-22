@@ -19,6 +19,71 @@ export function slugify(input: string): string {
 }
 
 /**
+ * Generates a 6-character lowercase alphanumeric code mixing letters and numbers.
+ */
+export function generateUniqueCode(length = 6): string {
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+  const digits = "0123456789";
+  const all = letters + digits;
+  const chars: string[] = [];
+  for (let i = 0; i < length; i++) {
+    chars.push(all[Math.floor(Math.random() * all.length)]);
+  }
+  const hasLetter = chars.some((c) => letters.includes(c));
+  const hasDigit = chars.some((c) => digits.includes(c));
+  if (!hasLetter) {
+    chars[0] = letters[Math.floor(Math.random() * letters.length)];
+  }
+  if (!hasDigit && length > 1) {
+    chars[length - 1] = digits[Math.floor(Math.random() * digits.length)];
+  }
+  return chars.join("");
+}
+
+/**
+ * Formats a date input as DD-MM-YYYY for URL slugs.
+ */
+export function formatDateForSlug(dateInput?: string | Date): string {
+  if (!dateInput) return "";
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (Number.isNaN(d.getTime())) return "";
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+
+/**
+ * Builds a shareable slug from Bride & Groom names + wedding date + a 6-char alphanumeric code.
+ */
+export function buildCoupleSlug(
+  partnerOneName?: string,
+  partnerTwoName?: string,
+  hostNames?: string,
+  title?: string,
+  mainEventDate?: string | Date,
+  code?: string
+): string {
+  const p1 = (partnerOneName || "").trim();
+  const p2 = (partnerTwoName || "").trim();
+  let base = "";
+  if (p1 && p2) {
+    base = slugify(`${p1}-weds-${p2}`);
+  } else if (p1) {
+    base = slugify(p1);
+  } else if ((hostNames || "").trim()) {
+    base = slugify(hostNames || "");
+  } else {
+    base = slugify(title || "invitation");
+  }
+  const safeBase = base || "invitation";
+  const datePart = formatDateForSlug(mainEventDate);
+  return datePart
+    ? `${safeBase}-${datePart}-${code || generateUniqueCode(6)}`
+    : `${safeBase}-${code || generateUniqueCode(6)}`;
+}
+
+/**
  * Returns the public base URL of the application.
  */
 export function getAppUrl(): string {

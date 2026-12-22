@@ -10,11 +10,10 @@ export async function GET(
     const { slug } = await context.params;
     await connectDB();
 
-    const invitation = await Invitation.findOneAndUpdate(
-      { slug: slug.toLowerCase(), status: "published" },
-      { $inc: { views: 1 } },
-      { new: true }
-    ).lean();
+    const invitation = await Invitation.findOne({
+      slug: slug.toLowerCase(),
+      status: "published",
+    }).lean();
 
     if (!invitation) {
       return NextResponse.json(

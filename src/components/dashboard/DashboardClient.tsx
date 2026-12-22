@@ -11,6 +11,7 @@ import {
   QrCode,
   Trash2,
   Eye,
+  Heart,
   Calendar,
   Sparkles,
   Loader2,
@@ -85,7 +86,7 @@ export function DashboardClient({ userName }: { userName: string }) {
             Namaste, {userName}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Manage your digital invitations, track views, and share QR codes.
+            Manage your digital invitations, track views &amp; likes, and share QR codes.
           </p>
         </div>
 
@@ -97,6 +98,35 @@ export function DashboardClient({ userName }: { userName: string }) {
           Create New Invitation
         </Link>
       </div>
+
+      {!loading && invitations.length > 0 && (
+        <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Invitations
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)]">
+              {invitations.length}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <Eye className="h-3.5 w-3.5 text-[var(--accent-gold)]" /> Total Views
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)]">
+              {invitations.reduce((sum, item) => sum + (item.views ?? 0), 0)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <Heart className="h-3.5 w-3.5 text-rose-500" /> Total Likes
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)]">
+              {invitations.reduce((sum, item) => sum + (item.likesCount ?? 0), 0)}
+            </p>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -157,10 +187,16 @@ export function DashboardClient({ userName }: { userName: string }) {
                     >
                       {inv.status}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-white/85">
-                      <Eye className="h-3.5 w-3.5" />
-                      {inv.views ?? 0} views
-                    </span>
+                    <div className="flex items-center gap-3 text-xs text-white/90">
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="h-3.5 w-3.5" />
+                        {inv.views ?? 0}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Heart className="h-3.5 w-3.5 fill-rose-300 text-rose-200" />
+                        {inv.likesCount ?? 0}
+                      </span>
+                    </div>
                   </div>
                   <h3 className="mt-3 font-display text-2xl font-bold truncate">
                     {displayCouple}

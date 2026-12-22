@@ -3,7 +3,7 @@ import { getAuthSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { Invitation } from "@/models/Invitation";
 import { invitationSchema } from "@/lib/validations";
-import { slugify } from "@/lib/utils";
+import { generateUniqueCode, slugify } from "@/lib/utils";
 
 export async function GET() {
   try {
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     let finalSlug = parsed.data.slug;
     const existing = await Invitation.findOne({ slug: finalSlug }).lean();
     if (existing) {
-      finalSlug = `${finalSlug}-${Math.random().toString(36).slice(2, 6)}`;
+      finalSlug = `${finalSlug}-${generateUniqueCode(6)}`;
     }
 
     const created = await Invitation.create({

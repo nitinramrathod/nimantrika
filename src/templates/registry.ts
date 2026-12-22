@@ -2,6 +2,312 @@ import type { TemplateId, TemplateMetadata } from "@/types/invitation";
 
 export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
   {
+    id: "royal-heritage",
+    name: "Royal Heritage",
+    tagline: "Deep Maroon, Royal Gold & Ivory Heritage Wedding",
+    description:
+      "Traditional Indian marriage invitation featuring ornate gold borders, parallax heritage motifs, arched portrait frame, expandable family blessings, and A4 print-ready layout.",
+    categories: ["wedding", "reception"],
+    badge: "Heritage",
+    palette: {
+      primary: "#641E32",
+      secondary: "#C9A45C",
+      accent: "#EADCC5",
+      surfaceLight: "#FFF9EF",
+      surfaceDark: "#3B2924",
+    },
+    sampleSlug: "rohan-weds-meera-heritage",
+    defaultData: {
+      templateId: "royal-heritage",
+      category: "wedding",
+      title: "Shubh Vivah",
+      partnerOneName: "Rohan",
+      partnerTwoName: "Meera",
+      hostNames: "Deshmukh & Kulkarni Families",
+      parentsInfo:
+        "Smt. Vandana & Shri Arvind Deshmukh cordially invite you to bless the marriage of Rohan and Meera.",
+      welcomeMessage:
+        "With the blessings of our elders, join us for a joyous celebration of love and tradition.",
+      mainEventDate: "2027-02-22T19:00:00.000Z",
+      events: [
+        { title: "Mehendi & Haldi", date: "21 Feb 2027", time: "11:00 AM", venue: "Lotus Lawn, Pune" },
+        { title: "Shubh Muhurat", date: "22 Feb 2027", time: "7:00 PM", venue: "The Corinthians Resort, Pune" },
+      ],
+      venue: {
+        name: "The Corinthians Resort & Club",
+        address: "Undri, Nyati County",
+        city: "Pune, Maharashtra",
+        mapUrl: "https://maps.google.com/?q=The+Corinthians+Resort+Pune",
+      },
+      contacts: [
+        { name: "Arvind Deshmukh", relation: "Groom's Father", phone: "+919822011223" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80",
+        publicId: "sample-rh-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-rh-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-rh-bride",
+      },
+      galleryImages: [
+        { url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80", publicId: "sample-rh-1" },
+        { url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", publicId: "sample-rh-2" },
+      ],
+      themePreference: "light",
+      hashtag: "#RohanKiMeera",
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "modern-minimal",
+    name: "Modern Minimal",
+    tagline: "Swiss Editorial Grid, Pure White & Electric Blue",
+    description:
+      "Clean, high-contrast Swiss editorial wedding invitation with asymmetric typography, live countdown, Electric Blue timeline, and crisp venue & contact grid.",
+    categories: ["wedding", "engagement", "reception"],
+    badge: "Swiss Editorial",
+    palette: {
+      primary: "#222222",
+      secondary: "#315EFB",
+      accent: "#EAF0FF",
+      surfaceLight: "#FFFFFF",
+      surfaceDark: "#F3F3F3",
+    },
+    sampleSlug: "arjun-weds-riya-minimal",
+    defaultData: {
+      templateId: "modern-minimal",
+      category: "wedding",
+      title: "Wedding Invitation",
+      partnerOneName: "Arjun",
+      partnerTwoName: "Riya",
+      hostNames: "Mehta & Shah Families",
+      parentsInfo:
+        "Together with their families, Arjun and Riya invite you to celebrate their wedding day.",
+      welcomeMessage: "An intimate, contemporary celebration of love, laughter, and new beginnings.",
+      mainEventDate: "2027-03-08T18:30:00.000Z",
+      events: [
+        { title: "Welcome Cocktails", date: "07 Mar 2027", time: "7:30 PM", venue: "Four Seasons Terrace, Mumbai" },
+        { title: "Wedding Ceremony", date: "08 Mar 2027", time: "6:30 PM", venue: "Grand Ballroom, Mumbai" },
+      ],
+      venue: {
+        name: "Four Seasons Hotel",
+        address: "Worli Sea Face",
+        city: "Mumbai, Maharashtra",
+        mapUrl: "https://maps.google.com/?q=Four+Seasons+Hotel+Mumbai",
+      },
+      contacts: [
+        { name: "Karan Mehta", relation: "Host", phone: "+919820112233" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80",
+        publicId: "sample-mm-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-mm-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-mm-bride",
+      },
+      galleryImages: [
+        { url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80", publicId: "sample-mm-1" },
+        { url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80", publicId: "sample-mm-2" },
+      ],
+      themePreference: "light",
+      hashtag: "#ArjunAndRiya",
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "modern-glass",
+    name: "Modern Glass",
+    tagline: "Midnight Navy, Neon Violet & Cyan Glassmorphism",
+    description:
+      "Futuristic dark-gradient glassmorphism wedding invitation with 3D-entering cards, glowing circular portrait halo, live countdown, and neon contact pills.",
+    categories: ["wedding", "engagement", "reception"],
+    badge: "Glass Luxe",
+    palette: {
+      primary: "#10172A",
+      secondary: "#9B7BFF",
+      accent: "#50D9E8",
+      surfaceLight: "#34245B",
+      surfaceDark: "#10172A",
+    },
+    sampleSlug: "kabir-weds-tara-glass",
+    defaultData: {
+      templateId: "modern-glass",
+      category: "wedding",
+      title: "Starlit Wedding",
+      partnerOneName: "Kabir",
+      partnerTwoName: "Tara",
+      hostNames: "Khanna & Kapoor Families",
+      parentsInfo:
+        "Join Kabir and Tara for an unforgettable evening under the stars.",
+      welcomeMessage: "Music, champagne, and forever memories await.",
+      mainEventDate: "2027-03-28T20:00:00.000Z",
+      events: [
+        { title: "Sangeet Night", date: "27 Mar 2027", time: "8:00 PM", venue: "ITC Maurya, New Delhi" },
+        { title: "Wedding & Reception", date: "28 Mar 2027", time: "7:30 PM", venue: "Kamal Mahal, New Delhi" },
+      ],
+      venue: {
+        name: "ITC Maurya",
+        address: "Diplomatic Enclave, Chanakyapuri",
+        city: "New Delhi",
+        mapUrl: "https://maps.google.com/?q=ITC+Maurya+New+Delhi",
+      },
+      contacts: [
+        { name: "Vikram Khanna", relation: "Host", phone: "+919811199887" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80",
+        publicId: "sample-mg-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-mg-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-mg-bride",
+      },
+      galleryImages: [
+        { url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80", publicId: "sample-mg-1" },
+        { url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80", publicId: "sample-mg-2" },
+      ],
+      themePreference: "dark",
+      hashtag: "#KabirKiTara",
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "botanical-elegance",
+    name: "Botanical Elegance",
+    tagline: "Sage Green, Dusty Rose & Cream Organic Luxury",
+    description:
+      "Nature-inspired romantic marriage invitation with swaying floral SVG motifs, rounded cream cards, botanical ceremony timeline, and polaroid gallery.",
+    categories: ["wedding", "haldi", "engagement"],
+    badge: "Botanical",
+    palette: {
+      primary: "#304B3A",
+      secondary: "#87977B",
+      accent: "#D8A9A5",
+      surfaceLight: "#FFF9F0",
+      surfaceDark: "#304B3A",
+    },
+    sampleSlug: "ishan-weds-naina-botanical",
+    defaultData: {
+      templateId: "botanical-elegance",
+      category: "wedding",
+      title: "Garden Wedding",
+      partnerOneName: "Ishan",
+      partnerTwoName: "Naina",
+      hostNames: "Rao & Iyer Families",
+      parentsInfo:
+        "Surrounded by blooming gardens, Ishan and Naina invite you to share their wedding vows.",
+      welcomeMessage: "Come celebrate love in bloom with warm wishes and joyful music.",
+      mainEventDate: "2027-04-18T17:30:00.000Z",
+      events: [
+        { title: "Floral Haldi", date: "17 Apr 2027", time: "10:30 AM", venue: "Rose Courtyard, Bengaluru" },
+        { title: "Garden Pheras", date: "18 Apr 2027", time: "5:30 PM", venue: "Taj West End Lawn, Bengaluru" },
+      ],
+      venue: {
+        name: "Taj West End",
+        address: "Race Course Road",
+        city: "Bengaluru, Karnataka",
+        mapUrl: "https://maps.google.com/?q=Taj+West+End+Bengaluru",
+      },
+      contacts: [
+        { name: "Suresh Rao", relation: "Groom's Father", phone: "+919900223344" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1000&q=80",
+        publicId: "sample-be-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-be-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-be-bride",
+      },
+      galleryImages: [
+        { url: "https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=900&q=80", publicId: "sample-be-1" },
+        { url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=900&q=80", publicId: "sample-be-2" },
+      ],
+      themePreference: "light",
+      hashtag: "#IshanKiNaina",
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "bold-contemporary",
+    name: "Bold Contemporary",
+    tagline: "Editorial Magazine, Burnt Orange & Mustard Yellow",
+    description:
+      "High-impact creative magazine wedding invitation with oversized display typography, colour-blocked sections, brutalist shadows, and bold countdown.",
+    categories: ["wedding", "reception", "other"],
+    badge: "Magazine",
+    palette: {
+      primary: "#171717",
+      secondary: "#E66A3B",
+      accent: "#E8B84A",
+      surfaceLight: "#F7F5F0",
+      surfaceDark: "#171717",
+    },
+    sampleSlug: "veer-weds-zara-magazine",
+    defaultData: {
+      templateId: "bold-contemporary",
+      category: "wedding",
+      title: "The Wedding Issue",
+      partnerOneName: "Veer",
+      partnerTwoName: "Zara",
+      hostNames: "Malhotra & Khan Families",
+      parentsInfo:
+        "Veer and Zara are tying the knot — join us for a bold weekend of celebration.",
+      welcomeMessage: "Good music, vibrant colours, and unforgettable memories.",
+      mainEventDate: "2027-05-02T19:00:00.000Z",
+      events: [
+        { title: "Sunset Sangeet", date: "01 May 2027", time: "6:00 PM", venue: "W Goa, Vagator" },
+        { title: "Beachfront Wedding", date: "02 May 2027", time: "5:30 PM", venue: "Rock Pool, W Goa" },
+      ],
+      venue: {
+        name: "W Goa",
+        address: "Vagator Beach",
+        city: "Goa",
+        mapUrl: "https://maps.google.com/?q=W+Goa+Vagator",
+      },
+      contacts: [
+        { name: "Kabir Malhotra", relation: "Host", phone: "+919823011223" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80",
+        publicId: "sample-bco-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-bco-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-bco-bride",
+      },
+      galleryImages: [
+        { url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", publicId: "sample-bco-1" },
+        { url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80", publicId: "sample-bco-2" },
+      ],
+      themePreference: "light",
+      hashtag: "#VeerWedsZara",
+      rsvpEnabled: true,
+    },
+  },
+  {
     id: "royal-mandap-3d",
     name: "Royal Mandap 3D",
     tagline: "Three.js Drone-Shot Mandap Walkthrough & GLSL Shaders",
@@ -103,6 +409,369 @@ export const TEMPLATE_REGISTRY: TemplateMetadata[] = [
       hashtag: "#AaravKiAnanya",
       dressCode: "Royal Indian / Pastel & Gold",
       specialNote: "Your blessings and presence are the only gifts we seek.",
+      audioEnabled: false,
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "celestial-noor",
+    name: "Celestial Noor",
+    tagline: "Peacock Teal, Rose-Gold & 3D Jali Palace Doors",
+    description:
+      "An editorial Indian marriage suite with 3D swinging jali palace doors, octagonal mirror-frame iris reveal, 3D-tilting Groom & Bride spotlight cards, and alternating ceremony ribbons.",
+    categories: ["wedding", "engagement", "reception"],
+    badge: "New Heritage",
+    palette: {
+      primary: "#0A4F5C",
+      secondary: "#B76E79",
+      accent: "#C59B43",
+      surfaceLight: "#FBF9F6",
+      surfaceDark: "#051217",
+    },
+    sampleSlug: "vihaan-weds-noor",
+    defaultData: {
+      templateId: "celestial-noor",
+      category: "wedding",
+      title: "Royal Nikah & Vivah",
+      partnerOneName: "Vihaan",
+      partnerTwoName: "Noor",
+      hostNames: "Rathore & Mirza Families",
+      parentsInfo:
+        "With heartfelt joy, our families invite you to witness Vihaan and Noor begin their forever together.",
+      welcomeMessage:
+        "An unforgettable celebration of love, music, and timeless heritage under the starlit palace courtyard.",
+      mainEventDate: "2027-03-21T19:30:00.000Z",
+      events: [
+        {
+          title: "Mehendi & Dholki",
+          date: "20 Mar 2027",
+          time: "4:00 PM",
+          venue: "Rose Pavilion, Jodhpur",
+          dressCode: "Peacock & Rose-Gold",
+        },
+        {
+          title: "Sangeet Gala",
+          date: "20 Mar 2027",
+          time: "8:00 PM",
+          venue: "Umaid Bagh Courtyard",
+          dressCode: "Indo-Western Glam",
+        },
+        {
+          title: "Wedding Ceremony",
+          date: "21 Mar 2027",
+          time: "7:30 PM",
+          venue: "Sheesh Mahal Terrace, Jodhpur",
+          dressCode: "Royal Heritage",
+        },
+        {
+          title: "Walima & Reception",
+          date: "22 Mar 2027",
+          time: "8:00 PM",
+          venue: "Grand Durbar Lawn",
+          dressCode: "Evening Couture",
+        },
+      ],
+      venue: {
+        name: "Sheesh Mahal Terrace, Umaid Bhawan",
+        address: "Circuit House Road, Cantt Area",
+        city: "Jodhpur, Rajasthan",
+        mapUrl: "https://maps.google.com/?q=Umaid+Bhawan+Palace+Jodhpur",
+      },
+      contacts: [
+        { name: "Vikram Rathore", relation: "Groom's Father", phone: "+919829077889" },
+        { name: "Zoya Mirza", relation: "Bride's Sister", phone: "+919829033445" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
+        publicId: "sample-noor-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-noor-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-noor-bride",
+      },
+      galleryImages: [
+        {
+          url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-cn-1",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-cn-2",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-cn-3",
+        },
+      ],
+      themePreference: "auto",
+      hashtag: "#VihaanKiNoor",
+      dressCode: "Peacock Teal & Rose-Gold",
+      specialNote: "Your warm blessings mean the world to us.",
+      audioEnabled: false,
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "banarasi-crimson",
+    name: "Banarasi Crimson",
+    tagline: "Woven Zari Silk, Vermilion & Temple Sandstone",
+    description:
+      "Features a vertical silk-zari curtain unveil, vertical Sanskrit side rail, circular temple-halo portrait, zari tapestry couple medallions, and stepped temple-pillar schedule cards.",
+    categories: ["wedding", "reception"],
+    badge: "Banarasi Silk",
+    palette: {
+      primary: "#7A1219",
+      secondary: "#E0A938",
+      accent: "#B87D14",
+      surfaceLight: "#FDF5E6",
+      surfaceDark: "#140708",
+    },
+    sampleSlug: "dev-weds-kavya",
+    defaultData: {
+      templateId: "banarasi-crimson",
+      category: "wedding",
+      title: "Shubh Vivah",
+      partnerOneName: "Dev",
+      partnerTwoName: "Kavya",
+      hostNames: "Tiwari & Joshi Families",
+      parentsInfo:
+        "Smt. Asha & Shri Mahesh Tiwari warmly invite you to bless the sacred wedding of Dev and Kavya.",
+      welcomeMessage:
+        "Wrapped in woven Banarasi silk and timeless Vedic chants, join us by the holy ghats for an evening of devotion and joy.",
+      mainEventDate: "2027-04-12T19:00:00.000Z",
+      events: [
+        {
+          title: "Tilak & Sangeet",
+          date: "11 Apr 2027",
+          time: "6:30 PM",
+          venue: "Brijrama Palace Courtyard, Varanasi",
+        },
+        {
+          title: "Baraat & Pheras",
+          date: "12 Apr 2027",
+          time: "7:00 PM",
+          venue: "Darbhanga Ghat Pavilion, Varanasi",
+        },
+      ],
+      venue: {
+        name: "Brijrama Palace Heritage Ghat",
+        address: "Darbhanga Ghat, Dashashwamedh",
+        city: "Varanasi, Uttar Pradesh",
+        mapUrl: "https://maps.google.com/?q=Brijrama+Palace+Varanasi",
+      },
+      contacts: [
+        { name: "Mahesh Tiwari", relation: "Groom's Father", phone: "+919839011223" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80",
+        publicId: "sample-bc-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-bc-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-bc-bride",
+      },
+      galleryImages: [
+        {
+          url: "https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-bc-1",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-bc-2",
+        },
+      ],
+      themePreference: "auto",
+      hashtag: "#DevKiKavya",
+      dressCode: "Banarasi Silk & Gold",
+      specialNote: "Blessings are our greatest gift.",
+      audioEnabled: false,
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "udaipur-palace",
+    name: "Udaipur Palace",
+    tagline: "Royal Sapphire, Silver Mewar Mirrors & Lake Pichola",
+    description:
+      "A regal sapphire-and-silver wedding suite featuring radial iris reveals, double-arch Jharokha portrait framing, a split couple dossier, and connected ceremony nodes.",
+    categories: ["wedding", "engagement", "reception"],
+    badge: "Royal Mewar",
+    palette: {
+      primary: "#142850",
+      secondary: "#27496D",
+      accent: "#A8C6DF",
+      surfaceLight: "#F4F6FA",
+      surfaceDark: "#081021",
+    },
+    sampleSlug: "aditya-weds-ishita",
+    defaultData: {
+      templateId: "udaipur-palace",
+      category: "wedding",
+      title: "Royal Mewar Wedding",
+      partnerOneName: "Aditya",
+      partnerTwoName: "Ishita",
+      hostNames: "Sisodia & Chauhan Families",
+      parentsInfo:
+        "Together with their families, Aditya and Ishita invite you to celebrate their royal union beside Lake Pichola.",
+      welcomeMessage:
+        "An enchanting weekend of lakeside melodies, silver-lit palaces, and cherished traditions.",
+      mainEventDate: "2027-05-14T18:30:00.000Z",
+      events: [
+        {
+          title: "Welcome High Tea",
+          date: "13 May 2027",
+          time: "4:30 PM",
+          venue: "Zenana Mahal",
+        },
+        {
+          title: "Lakefront Sangeet",
+          date: "13 May 2027",
+          time: "8:00 PM",
+          venue: "Jagmandir Island",
+        },
+        {
+          title: "Royal Wedding",
+          date: "14 May 2027",
+          time: "6:30 PM",
+          venue: "Oberoi Udaivilas Courtyard",
+        },
+        {
+          title: "Grand Reception",
+          date: "15 May 2027",
+          time: "8:00 PM",
+          venue: "Mor Chowk Hall",
+        },
+      ],
+      venue: {
+        name: "The Oberoi Udaivilas",
+        address: "Haridasji Ki Magri, Mulla Talai",
+        city: "Udaipur, Rajasthan",
+        mapUrl: "https://maps.google.com/?q=Oberoi+Udaivilas+Udaipur",
+      },
+      contacts: [
+        { name: "Raghav Sisodia", relation: "Host", phone: "+919829055667" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
+        publicId: "sample-up-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-up-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-up-bride",
+      },
+      galleryImages: [
+        {
+          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-up-1",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-up-2",
+        },
+      ],
+      themePreference: "auto",
+      hashtag: "#AdityaWedsIshita",
+      dressCode: "Sapphire & Silver",
+      specialNote: "Boat transfers depart from Badi Pal Jetty at 5:30 PM.",
+      audioEnabled: false,
+      rsvpEnabled: true,
+    },
+  },
+  {
+    id: "forest-sangeet",
+    name: "Forest Sangeet",
+    tagline: "Botanical Emerald, Terracotta Clay & Sunlit Linen",
+    description:
+      "An organic garden wedding suite with swaying foliage, capsule portrait hero, asymmetric rounded couple cards, a botanical spine timeline, and terracotta venue accents.",
+    categories: ["wedding", "haldi", "other"],
+    badge: "Garden Luxe",
+    palette: {
+      primary: "#133C2D",
+      secondary: "#C45C3E",
+      accent: "#5A7D6C",
+      surfaceLight: "#F7F3EB",
+      surfaceDark: "#081A13",
+    },
+    sampleSlug: "siddharth-weds-tara",
+    defaultData: {
+      templateId: "forest-sangeet",
+      category: "wedding",
+      title: "Garden Vows & Sangeet",
+      partnerOneName: "Siddharth",
+      partnerTwoName: "Tara",
+      hostNames: "Nair & Menon Families",
+      parentsInfo:
+        "Surrounded by lush emerald canopies, Siddharth & Tara invite you to celebrate their wedding.",
+      welcomeMessage:
+        "An intimate, nature-kissed celebration filled with acoustic melodies, warm hospitality, and heartfelt vows.",
+      mainEventDate: "2027-06-06T17:30:00.000Z",
+      events: [
+        {
+          title: "Botanical Haldi",
+          date: "05 Jun 2027",
+          time: "11:00 AM",
+          venue: "Fern Lawn, Coorg",
+        },
+        {
+          title: "Forest Sangeet",
+          date: "05 Jun 2027",
+          time: "7:00 PM",
+          venue: "Canopy Deck, Coorg",
+        },
+        {
+          title: "Sacred Vows",
+          date: "06 Jun 2027",
+          time: "5:30 PM",
+          venue: "Evolve Back Pavilion",
+        },
+      ],
+      venue: {
+        name: "Evolve Back Coffee Estate",
+        address: "Karadigodu Post, Siddapur",
+        city: "Coorg, Karnataka",
+        mapUrl: "https://maps.google.com/?q=Evolve+Back+Coorg",
+      },
+      contacts: [
+        { name: "Arvind Nair", relation: "Groom's Brother", phone: "+919845011223" },
+      ],
+      heroImage: {
+        url: "https://images.unsplash.com/photo-1610173827002-62c0f1f05d04?auto=format&fit=crop&w=1200&q=80",
+        publicId: "sample-fs-hero",
+      },
+      partnerOneImage: {
+        url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-fs-groom",
+      },
+      partnerTwoImage: {
+        url: "https://images.unsplash.com/photo-1595407753234-0882f1e77954?auto=format&fit=crop&w=700&q=80",
+        publicId: "sample-fs-bride",
+      },
+      galleryImages: [
+        {
+          url: "https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-fs-1",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=900&q=80",
+          publicId: "sample-fs-2",
+        },
+      ],
+      themePreference: "auto",
+      hashtag: "#SidFoundHisTara",
+      dressCode: "Earthy Emerald & Linen",
+      specialNote: "Comfortable block heels or flats recommended for the lawn.",
       audioEnabled: false,
       rsvpEnabled: true,
     },

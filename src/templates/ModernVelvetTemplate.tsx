@@ -63,7 +63,7 @@ export function ModernVelvetTemplate({ data, isPreview = false }: TemplateProps)
   return (
     <div
       ref={containerRef}
-      className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#16070D] via-[#260914] to-[#0C1411] text-[#FAF3E6]"
+      className="relative min-h-screen overflow-x-clip bg-gradient-to-b from-[#16070D] via-[#260914] to-[#0C1411] text-[#FAF3E6]"
     >
       <ThreeJSGoldScene
         primaryColor="rgba(229, 193, 120, 0.85)"

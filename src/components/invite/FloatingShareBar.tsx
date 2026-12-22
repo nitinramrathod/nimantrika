@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Copy, Check, QrCode, Share2, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Copy, Check, QrCode, Share2, MessageCircle, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { getInviteUrl } from "@/lib/utils";
 import { QrModal } from "@/components/shared/QrModal";
@@ -21,12 +22,55 @@ export function FloatingShareBar({
   occasionTitle,
   isPreview = false,
 }: FloatingShareBarProps) {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [likesCount, setLikesCount] = useState(0);
+  const [likedByMe, setLikedByMe] = useState(false);
+  const [liking, setLiking] = useState(false);
+
+  useEffect(() => {
+    if (isPreview || !slug) return;
+    let active = true;
+    fetch(`/api/public/invite/${encodeURIComponent(slug)}/like`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json) return;
+        setLikesCount(json.likesCount ?? 0);
+        setLikedByMe(Boolean(json.likedByMe));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug, isPreview]);
 
   if (isPreview) return null;
 
   const inviteUrl = getInviteUrl(slug);
+
+  const handleToggleLike = async () => {
+    if (liking) return;
+    setLiking(true);
+    try {
+      const res = await fetch(`/api/public/invite/${encodeURIComponent(slug)}/like`, {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        toast.info("Please sign in to like this invitation");
+        router.push(`/login?callbackUrl=${encodeURIComponent(`/invite/${slug}`)}`);
+        return;
+      }
+      if (!res.ok) throw new Error(json.error || "Could not update like");
+      setLikesCount(json.likesCount ?? 0);
+      setLikedByMe(Boolean(json.likedByMe));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update like");
+    } finally {
+      setLiking(false);
+    }
+  };
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(inviteUrl);
@@ -61,6 +105,23 @@ export function FloatingShareBar({
   return (
     <>
       <div className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-amber-300/30 bg-[#1B1014]/90 px-3 py-2 text-white shadow-2xl backdrop-blur-md">
+        <button
+          type="button"
+          disabled={liking}
+          onClick={handleToggleLike}
+          aria-label={likedByMe ? "Unlike invitation" : "Like invitation"}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition hover:bg-white/10 ${
+            likedByMe ? "text-rose-400" : "text-white"
+          }`}
+        >
+          <Heart
+            className={`h-3.5 w-3.5 ${
+              likedByMe ? "fill-rose-500 text-rose-500" : "text-rose-300"
+            }`}
+          />
+          <span>{likesCount}</span>
+        </button>
+
         <button
           type="button"
           onClick={handleCopy}

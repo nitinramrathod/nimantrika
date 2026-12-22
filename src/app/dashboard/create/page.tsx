@@ -20,6 +20,15 @@ async function CreateGate({
   }
   const validTemplates: TemplateId[] = [
     "royal-mandap-3d",
+    "celestial-noor",
+    "banarasi-crimson",
+    "udaipur-palace",
+    "forest-sangeet",
+    "royal-heritage",
+    "modern-minimal",
+    "modern-glass",
+    "botanical-elegance",
+    "bold-contemporary",
     "royal-marigold",
     "modern-velvet",
     "floral-pastel",

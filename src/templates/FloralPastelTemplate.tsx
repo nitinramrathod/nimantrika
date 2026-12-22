@@ -68,7 +68,7 @@ export function FloralPastelTemplate({ data, isPreview = false }: TemplateProps)
   return (
     <div
       ref={containerRef}
-      className="relative min-h-screen overflow-x-hidden bg-[#FFF9F5] text-[#3B2A26] dark:bg-[#131A16] dark:text-[#F4EFE9]"
+      className="relative min-h-screen overflow-x-clip bg-[#FFF9F5] text-[#3B2A26] dark:bg-[#131A16] dark:text-[#F4EFE9]"
     >
       <ThreeDParticleCanvas
         color="rgba(194, 109, 91, 0.55)"

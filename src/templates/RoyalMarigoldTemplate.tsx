@@ -85,7 +85,7 @@ export function RoyalMarigoldTemplate({ data, isPreview = false }: TemplateProps
   return (
     <div
       ref={containerRef}
-      className="relative min-h-screen overflow-x-hidden bg-[#FAF5EC] text-[#2D1418] dark:bg-[#140B0C] dark:text-[#F8EFE2]"
+      className="relative min-h-screen overflow-x-clip bg-[#FAF5EC] text-[#2D1418] dark:bg-[#140B0C] dark:text-[#F8EFE2]"
     >
       {/* Real Three.js WebGL 3D Golden Sparkle Scene */}
       <ThreeJSGoldScene burstTrigger={burstCount} />

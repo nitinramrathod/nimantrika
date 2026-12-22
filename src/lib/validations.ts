@@ -25,6 +25,16 @@ export const subEventSchema = z.object({
   time: z.string().trim().min(1, "Event time is required"),
   venue: z.string().trim().min(1, "Event venue is required").max(160),
   dressCode: z.string().trim().max(100).optional().default(""),
+  enabled: z.boolean().optional().default(true),
+});
+
+export const sectionSettingsSchema = z.object({
+  showCountdown: z.boolean().optional().default(true),
+  showCouple: z.boolean().optional().default(true),
+  showEvents: z.boolean().optional().default(true),
+  showVenue: z.boolean().optional().default(true),
+  showContacts: z.boolean().optional().default(true),
+  showGallery: z.boolean().optional().default(true),
 });
 
 export const contactSchema = z.object({
@@ -60,6 +70,15 @@ export const invitationSchema = z.object({
   slug: slugSchema,
   templateId: z.enum([
     "royal-mandap-3d",
+    "celestial-noor",
+    "banarasi-crimson",
+    "udaipur-palace",
+    "forest-sangeet",
+    "royal-heritage",
+    "modern-minimal",
+    "modern-glass",
+    "botanical-elegance",
+    "bold-contemporary",
     "royal-marigold",
     "modern-velvet",
     "floral-pastel",
@@ -96,6 +115,7 @@ export const invitationSchema = z.object({
   specialNote: z.string().trim().max(500).optional().default(""),
   audioEnabled: z.boolean().optional().default(false),
   rsvpEnabled: z.boolean().default(true),
+  sectionSettings: sectionSettingsSchema.optional(),
 });
 
 export const rsvpSchema = z.object({

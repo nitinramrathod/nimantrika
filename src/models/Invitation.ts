@@ -4,6 +4,7 @@ import type {
   InvitationCategory,
   InvitationStatus,
   MediaAsset,
+  SectionSettings,
   SubEventItem,
   TemplateId,
   ThemePreference,
@@ -36,7 +37,10 @@ export interface IInvitation extends Document {
   specialNote?: string;
   audioEnabled: boolean;
   rsvpEnabled: boolean;
+  sectionSettings?: SectionSettings;
   views: number;
+  likesCount: number;
+  likedBy: Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,6 +60,7 @@ const SubEventSchema = new Schema<SubEventItem>(
     time: { type: String, required: true, trim: true },
     venue: { type: String, required: true, trim: true },
     dressCode: { type: String, trim: true },
+    enabled: { type: Boolean, default: true },
   },
   { _id: false }
 );
@@ -99,6 +104,15 @@ const InvitationSchema = new Schema<IInvitation>(
       type: String,
       enum: [
         "royal-mandap-3d",
+        "celestial-noor",
+        "banarasi-crimson",
+        "udaipur-palace",
+        "forest-sangeet",
+        "royal-heritage",
+        "modern-minimal",
+        "modern-glass",
+        "botanical-elegance",
+        "bold-contemporary",
         "royal-marigold",
         "modern-velvet",
         "floral-pastel",
@@ -177,7 +191,32 @@ const InvitationSchema = new Schema<IInvitation>(
     specialNote: { type: String, trim: true },
     audioEnabled: { type: Boolean, default: false },
     rsvpEnabled: { type: Boolean, default: true },
+    sectionSettings: {
+      type: {
+        showCountdown: { type: Boolean, default: true },
+        showCouple: { type: Boolean, default: true },
+        showEvents: { type: Boolean, default: true },
+        showVenue: { type: Boolean, default: true },
+        showContacts: { type: Boolean, default: true },
+        showGallery: { type: Boolean, default: true },
+      },
+      default: {
+        showCountdown: true,
+        showCouple: true,
+        showEvents: true,
+        showVenue: true,
+        showContacts: true,
+        showGallery: true,
+      },
+      _id: false,
+    },
     views: { type: Number, default: 0 },
+    likesCount: { type: Number, default: 0 },
+    likedBy: {
+      type: [Schema.Types.ObjectId],
+      ref: "User",
+      default: [],
+    },
   },
   { timestamps: true }
 );

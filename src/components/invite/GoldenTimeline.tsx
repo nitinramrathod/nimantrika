@@ -14,17 +14,21 @@ interface GoldenTimelineProps {
   accentTextClass?: string;
   lineColorClass?: string;
   cardClass?: string;
+  nodeClass?: string;
+  iconClass?: string;
 }
 
 /**
- * Vertical golden wedding timeline with scroll-drawn center line and
- * alternating left/right ceremony cards.
+ * Vertical wedding timeline with scroll-drawn center line (top to bottom)
+ * and alternating left/right ceremony cards.
  */
 export function GoldenTimeline({
   events,
   accentTextClass = "text-[#8B1E24] dark:text-[#F1D382]",
   lineColorClass = "bg-gradient-to-b from-[#D4AF37] via-[#F1D382] to-[#C69214]",
   cardClass = "border border-[#D4AF37]/30 bg-white/80 dark:bg-black/30",
+  nodeClass = "border-white bg-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,0.8)]",
+  iconClass = "text-[#D4AF37]",
 }: GoldenTimelineProps) {
   const timelineRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
@@ -59,8 +63,8 @@ export function GoldenTimeline({
           ease: "power2.out",
           scrollTrigger: {
             trigger: el,
-            start: "top 82%",
-            once: true,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
           },
         });
       });
@@ -71,8 +75,8 @@ export function GoldenTimeline({
   if (!events || events.length === 0) return null;
 
   return (
-    <div ref={timelineRef} className="relative mx-auto max-w-2xl py-4">
-      {/* Center Vertical Golden Line */}
+    <div ref={timelineRef} className="relative mx-auto max-w-3xl py-4">
+      {/* Center Vertical Scroll-Drawn Line */}
       <div
         ref={lineRef}
         style={{ transformOrigin: "top center" }}
@@ -90,17 +94,19 @@ export function GoldenTimeline({
               }`}
             >
               {/* Center Glowing Node */}
-              <span className="absolute left-1/2 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,0.8)]" />
+              <span
+                className={`absolute left-1/2 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 ${nodeClass}`}
+              />
 
               <div
-                className={`w-[45%] rounded-2xl p-4 shadow-md backdrop-blur-sm ${cardClass} ${
+                className={`w-[45%] rounded-2xl p-4 shadow-md backdrop-blur-sm sm:p-5 ${cardClass} ${
                   isLeft ? "text-right" : "text-left"
                 }`}
               >
                 <p className={`font-royal text-xs font-bold ${accentTextClass}`}>
                   {ev.time} • {ev.date}
                 </p>
-                <h3 className="mt-1 font-display text-xl font-bold leading-snug">
+                <h3 className="mt-1 font-display text-lg font-bold leading-snug sm:text-xl">
                   {ev.title}
                 </h3>
                 <p
@@ -108,7 +114,7 @@ export function GoldenTimeline({
                     isLeft ? "justify-end" : "justify-start"
                   }`}
                 >
-                  <MapPin className="h-3 w-3 shrink-0 text-[#D4AF37]" />
+                  <MapPin className={`h-3 w-3 shrink-0 ${iconClass}`} />
                   <span>{ev.venue}</span>
                 </p>
                 {ev.dressCode && (

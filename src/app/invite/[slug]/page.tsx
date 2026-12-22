@@ -6,6 +6,7 @@ import { Invitation } from "@/models/Invitation";
 import { getAuthSession } from "@/lib/auth";
 import { formatEventDate, getInviteUrl } from "@/lib/utils";
 import { InvitationRenderer } from "@/templates/InvitationRenderer";
+import { InviteViewTracker } from "@/components/invite/InviteViewTracker";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { TEMPLATE_REGISTRY } from "@/templates/registry";
 import type { InvitationData } from "@/types/invitation";
@@ -162,8 +163,6 @@ async function PublicInviteContent({
         </div>
       );
     }
-  } else {
-    await Invitation.updateOne({ _id: inv._id }, { $inc: { views: 1 } });
   }
 
   const serialized: InvitationData = {
@@ -178,6 +177,9 @@ async function PublicInviteContent({
   return (
     <>
       <SmoothScroll />
+      {serialized.status === "published" && (
+        <InviteViewTracker slug={serialized.slug} />
+      )}
       <InvitationRenderer data={serialized} />
     </>
   );

@@ -1,5 +1,14 @@
 export type TemplateId =
   | "royal-mandap-3d"
+  | "celestial-noor"
+  | "banarasi-crimson"
+  | "udaipur-palace"
+  | "forest-sangeet"
+  | "royal-heritage"
+  | "modern-minimal"
+  | "modern-glass"
+  | "botanical-elegance"
+  | "bold-contemporary"
   | "royal-marigold"
   | "modern-velvet"
   | "floral-pastel"
@@ -25,6 +34,16 @@ export interface SubEventItem {
   time: string;
   venue: string;
   dressCode?: string;
+  enabled?: boolean;
+}
+
+export interface SectionSettings {
+  showCountdown?: boolean;
+  showCouple?: boolean;
+  showEvents?: boolean;
+  showVenue?: boolean;
+  showContacts?: boolean;
+  showGallery?: boolean;
 }
 
 export interface VenueInfo {
@@ -72,7 +91,9 @@ export interface InvitationData {
   specialNote?: string;
   audioEnabled?: boolean;
   rsvpEnabled: boolean;
+  sectionSettings?: SectionSettings;
   views?: number;
+  likesCount?: number;
   createdAt?: string;
   updatedAt?: string;
 }

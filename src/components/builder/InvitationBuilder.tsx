@@ -15,11 +15,13 @@ import {
   Loader2,
   ArrowLeft,
   Users,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import Link from "next/link";
 import { TEMPLATE_REGISTRY, getTemplateById } from "@/templates/registry";
 import { InvitationRenderer } from "@/templates/InvitationRenderer";
-import { slugify } from "@/lib/utils";
+import { buildCoupleSlug, generateUniqueCode, slugify } from "@/lib/utils";
 import {
   CloudinaryUploader,
   MediaThumbnail,
@@ -59,6 +61,11 @@ export function InvitationBuilder({
     initialData?.templateId || initialTemplateId
   );
 
+  const [uniqueCode, setUniqueCode] = useState(() => generateUniqueCode(6));
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(
+    mode === "edit"
+  );
+
   const [formData, setFormData] = useState<InvitationData>(() => {
     if (initialData) {
       return {
@@ -70,7 +77,14 @@ export function InvitationBuilder({
     }
     return {
       ...baseTemplate.defaultData,
-      slug: `${baseTemplate.sampleSlug}-${Math.floor(100 + Math.random() * 900)}`,
+      slug: buildCoupleSlug(
+        baseTemplate.defaultData.partnerOneName,
+        baseTemplate.defaultData.partnerTwoName,
+        baseTemplate.defaultData.hostNames,
+        baseTemplate.defaultData.title,
+        "2027-02-18T19:00",
+        uniqueCode
+      ),
       status: "draft",
       mainEventDate: "2027-02-18T19:00",
     };
@@ -362,9 +376,25 @@ export function InvitationBuilder({
               <input
                 type="text"
                 value={formData.title}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, title: e.target.value }))
-                }
+                onChange={(e) => {
+                  const title = e.target.value;
+                  setFormData((p) => ({
+                    ...p,
+                    title,
+                    ...(mode === "create" && !slugManuallyEdited
+                      ? {
+                          slug: buildCoupleSlug(
+                            p.partnerOneName,
+                            p.partnerTwoName,
+                            p.hostNames,
+                            title,
+                            p.mainEventDate,
+                            uniqueCode
+                          ),
+                        }
+                      : {}),
+                  }));
+                }}
                 placeholder="e.g. Shubh Vivah / Griha Pravesh"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 text-sm"
               />
@@ -378,10 +408,26 @@ export function InvitationBuilder({
                 <input
                   type="text"
                   value={formData.partnerOneName || ""}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, partnerOneName: e.target.value }))
-                  }
-                  placeholder="e.g. Aarav"
+                  onChange={(e) => {
+                    const partnerOneName = e.target.value;
+                    setFormData((p) => ({
+                      ...p,
+                      partnerOneName,
+                      ...(mode === "create" && !slugManuallyEdited
+                        ? {
+                            slug: buildCoupleSlug(
+                              partnerOneName,
+                              p.partnerTwoName,
+                              p.hostNames,
+                              p.title,
+                              p.mainEventDate,
+                              uniqueCode
+                            ),
+                          }
+                        : {}),
+                    }));
+                  }}
+                  placeholder="e.g. Nitin"
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 text-sm"
                 />
               </div>
@@ -392,10 +438,26 @@ export function InvitationBuilder({
                 <input
                   type="text"
                   value={formData.partnerTwoName || ""}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, partnerTwoName: e.target.value }))
-                  }
-                  placeholder="e.g. Ananya"
+                  onChange={(e) => {
+                    const partnerTwoName = e.target.value;
+                    setFormData((p) => ({
+                      ...p,
+                      partnerTwoName,
+                      ...(mode === "create" && !slugManuallyEdited
+                        ? {
+                            slug: buildCoupleSlug(
+                              p.partnerOneName,
+                              partnerTwoName,
+                              p.hostNames,
+                              p.title,
+                              p.mainEventDate,
+                              uniqueCode
+                            ),
+                          }
+                        : {}),
+                    }));
+                  }}
+                  placeholder="e.g. Babita"
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 text-sm"
                 />
               </div>
@@ -408,9 +470,25 @@ export function InvitationBuilder({
               <input
                 type="text"
                 value={formData.hostNames || ""}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, hostNames: e.target.value }))
-                }
+                onChange={(e) => {
+                  const hostNames = e.target.value;
+                  setFormData((p) => ({
+                    ...p,
+                    hostNames,
+                    ...(mode === "create" && !slugManuallyEdited
+                      ? {
+                          slug: buildCoupleSlug(
+                            p.partnerOneName,
+                            p.partnerTwoName,
+                            hostNames,
+                            p.title,
+                            p.mainEventDate,
+                            uniqueCode
+                          ),
+                        }
+                      : {}),
+                  }));
+                }}
                 placeholder="e.g. Sharma & Kapoor Families"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 text-sm"
               />
@@ -456,46 +534,102 @@ export function InvitationBuilder({
               <input
                 type="datetime-local"
                 value={formData.mainEventDate}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, mainEventDate: e.target.value }))
-                }
+                onChange={(e) => {
+                  const mainEventDate = e.target.value;
+                  setFormData((p) => ({
+                    ...p,
+                    mainEventDate,
+                    ...(mode === "create" && !slugManuallyEdited
+                      ? {
+                          slug: buildCoupleSlug(
+                            p.partnerOneName,
+                            p.partnerTwoName,
+                            p.hostNames,
+                            p.title,
+                            mainEventDate,
+                            uniqueCode
+                          ),
+                        }
+                      : {}),
+                  }));
+                }}
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 text-sm"
               />
             </div>
 
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Ceremonies / Sub-Events ({formData.events.length})
-              </h3>
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData((p) => ({
-                    ...p,
-                    events: [
-                      ...p.events,
-                      {
-                        title: "New Ceremony",
-                        date: "18 Feb 2027",
-                        time: "7:00 PM",
-                        venue: p.venue.name,
-                        dressCode: "",
-                      },
-                    ],
-                  }))
-                }
-                className="inline-flex items-center gap-1 rounded-lg bg-[#8B1E24] px-3 py-1.5 text-xs font-semibold text-white"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Event
-              </button>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Ceremonies / Sub-Events ({formData.events.length})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((p) => ({
+                      ...p,
+                      events: [
+                        ...p.events,
+                        {
+                          title: "New Ceremony",
+                          date: "18 Feb 2027",
+                          time: "7:00 PM",
+                          venue: p.venue.name,
+                          dressCode: "",
+                          enabled: true,
+                        },
+                      ],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#8B1E24] px-3 py-1.5 text-xs font-semibold text-white"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Event
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { title: "Haldi Ceremony", time: "10:30 AM", dressCode: "Yellow & Marigold" },
+                  { title: "Mehendi", time: "4:00 PM", dressCode: "Pastel Green" },
+                  { title: "Sangeet Night", time: "7:30 PM", dressCode: "Indo-Western Glam" },
+                  { title: "Wedding / Muhurat", time: "11:15 AM", dressCode: "Traditional Ethnic" },
+                  { title: "Grand Reception", time: "7:00 PM", dressCode: "Evening Royal" },
+                ].map((preset) => (
+                  <button
+                    key={preset.title}
+                    type="button"
+                    onClick={() =>
+                      setFormData((p) => ({
+                        ...p,
+                        events: [
+                          ...p.events,
+                          {
+                            title: preset.title,
+                            date: "18 Feb 2027",
+                            time: preset.time,
+                            venue: p.venue.name,
+                            dressCode: preset.dressCode,
+                            enabled: true,
+                          },
+                        ],
+                      }))
+                    }
+                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-[#D4AF37] hover:text-[var(--text-primary)]"
+                  >
+                    + {preset.title}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-3">
-              {formData.events.map((ev, idx) => (
+              {formData.events.map((ev, idx) => {
+                const isEnabled = ev.enabled !== false;
+                return (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-2.5"
+                  className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-2.5 transition ${
+                    isEnabled ? "" : "opacity-55"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <input
@@ -509,6 +643,30 @@ export function InvitationBuilder({
                       placeholder="Ceremony Name"
                       className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-sm font-semibold"
                     />
+                    <button
+                      type="button"
+                      title={isEnabled ? "Visible in invitation" : "Hidden in invitation"}
+                      onClick={() => {
+                        const next = [...formData.events];
+                        next[idx] = { ...ev, enabled: !isEnabled };
+                        setFormData((p) => ({ ...p, events: next }));
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                        isEnabled
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-slate-500/15 text-[var(--text-muted)]"
+                      }`}
+                    >
+                      {isEnabled ? (
+                        <>
+                          <Eye className="h-3.5 w-3.5" /> Show
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="h-3.5 w-3.5" /> Hidden
+                        </>
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={() =>
@@ -546,19 +704,33 @@ export function InvitationBuilder({
                       className="rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs"
                     />
                   </div>
-                  <input
-                    type="text"
-                    value={ev.venue}
-                    onChange={(e) => {
-                      const next = [...formData.events];
-                      next[idx] = { ...ev, venue: e.target.value };
-                      setFormData((p) => ({ ...p, events: next }));
-                    }}
-                    placeholder="Venue"
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs"
-                  />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={ev.venue}
+                      onChange={(e) => {
+                        const next = [...formData.events];
+                        next[idx] = { ...ev, venue: e.target.value };
+                        setFormData((p) => ({ ...p, events: next }));
+                      }}
+                      placeholder="Venue"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={ev.dressCode || ""}
+                      onChange={(e) => {
+                        const next = [...formData.events];
+                        next[idx] = { ...ev, dressCode: e.target.value };
+                        setFormData((p) => ({ ...p, events: next }));
+                      }}
+                      placeholder="Dress Code (Optional)"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs"
+                    />
+                  </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -825,9 +997,33 @@ export function InvitationBuilder({
         {activeStep === 5 && (
           <div className="mt-6 space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Custom Public URL Slug
-              </label>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Custom Public URL Slug
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextCode = generateUniqueCode(6);
+                    setUniqueCode(nextCode);
+                    setSlugManuallyEdited(false);
+                    setFormData((p) => ({
+                      ...p,
+                      slug: buildCoupleSlug(
+                        p.partnerOneName,
+                        p.partnerTwoName,
+                        p.hostNames,
+                        p.title,
+                        p.mainEventDate,
+                        nextCode
+                      ),
+                    }));
+                  }}
+                  className="text-[11px] font-semibold text-[#8B1E24] hover:underline dark:text-[#E5C178]"
+                >
+                  Generate from Names
+                </button>
+              </div>
               <div className="flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2">
                 <span className="text-xs text-[var(--text-muted)]">
                   /invite/
@@ -835,12 +1031,13 @@ export function InvitationBuilder({
                 <input
                   type="text"
                   value={formData.slug}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setSlugManuallyEdited(true);
                     setFormData((p) => ({
                       ...p,
                       slug: slugify(e.target.value),
-                    }))
-                  }
+                    }));
+                  }}
                   className="ml-1 flex-1 bg-transparent text-sm font-medium outline-none"
                 />
                 {slugStatus.checking ? (
@@ -906,6 +1103,47 @@ export function InvitationBuilder({
                 placeholder="No boxed gifts please..."
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm"
               />
+            </div>
+
+            <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Wedding Sections to Display (All Templates)
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    { key: "showEvents", label: "Ceremonies Timeline (Haldi / Sangeet / Reception)" },
+                    { key: "showCouple", label: "Couple & Family Blessings" },
+                    { key: "showVenue", label: "Venue & Map Section" },
+                    { key: "showContacts", label: "Family Contacts Section" },
+                    { key: "showGallery", label: "Photo Gallery Section" },
+                  ] as const
+                ).map((sec) => {
+                  const checked = formData.sectionSettings?.[sec.key] !== false;
+                  return (
+                    <label
+                      key={sec.key}
+                      className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium"
+                    >
+                      <span>{sec.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          setFormData((p) => ({
+                            ...p,
+                            sectionSettings: {
+                              ...p.sectionSettings,
+                              [sec.key]: e.target.checked,
+                            },
+                          }))
+                        }
+                        className="h-4 w-4 accent-[#8B1E24]"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
             </div>
 
             <label className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
