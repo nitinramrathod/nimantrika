@@ -99,6 +99,7 @@ export function InvitationBuilder({
   });
 
   const [activeStep, setActiveStep] = useState(0);
+  const [mobilePane, setMobilePane] = useState<"form" | "preview">("form");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
     "mobile"
   );
@@ -197,8 +198,40 @@ export function InvitationBuilder({
 
   return (
     <div className="flex min-h-[calc(100vh-4.5rem)] flex-col lg:flex-row">
+      {/* MOBILE PANE SWITCHER (FORM / LIVE PREVIEW) */}
+      <div className="sticky top-[4.1rem] z-30 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
+        <div className="grid w-full grid-cols-2 gap-1.5 rounded-xl bg-[var(--bg-secondary)] p-1">
+          <button
+            type="button"
+            onClick={() => setMobilePane("form")}
+            className={`rounded-lg py-2 text-xs font-semibold transition ${
+              mobilePane === "form"
+                ? "bg-[#8B1E24] text-white shadow-sm"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Edit Details
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePane("preview")}
+            className={`rounded-lg py-2 text-xs font-semibold transition ${
+              mobilePane === "preview"
+                ? "bg-[#8B1E24] text-white shadow-sm"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Live Preview
+          </button>
+        </div>
+      </div>
+
       {/* LEFT PANEL: STEPPED FORM */}
-      <div className="w-full border-r border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4 sm:p-6 lg:w-[48%] lg:overflow-y-auto lg:max-h-[calc(100vh-4.5rem)]">
+      <div
+        className={`w-full border-r border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4 pb-24 sm:p-6 lg:w-[48%] lg:overflow-y-auto lg:pb-6 lg:max-h-[calc(100vh-4.5rem)] ${
+          mobilePane === "form" ? "block" : "hidden lg:block"
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-3">
             <Link
@@ -207,11 +240,11 @@ export function InvitationBuilder({
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <div>
-              <h1 className="font-royal text-lg font-bold">
+            <div className="min-w-0">
+              <h1 className="font-royal text-base font-bold sm:text-lg">
                 {mode === "edit" ? "Edit Invitation" : "Create Invitation"}
               </h1>
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="truncate text-xs text-[var(--text-muted)]">
                 /invite/{slugify(formData.slug)}
               </p>
             </div>
@@ -232,7 +265,7 @@ export function InvitationBuilder({
               type="button"
               disabled={saving}
               onClick={() => handleSave("draft")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold transition hover:border-[var(--accent-gold)]"
+              className="hidden items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold transition hover:border-[var(--accent-gold)] sm:inline-flex"
             >
               <Save className="h-3.5 w-3.5" />
               Save Draft
@@ -241,7 +274,7 @@ export function InvitationBuilder({
               type="button"
               disabled={saving}
               onClick={() => handleSave("published")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:brightness-110"
+              className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:brightness-110 sm:inline-flex"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -290,14 +323,14 @@ export function InvitationBuilder({
           </div>
         )}
 
-        {/* Step Tabs */}
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        {/* Step Tabs (Horizontally scrollable on mobile) */}
+        <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1.5 sm:flex-wrap sm:overflow-visible">
           {STEPS.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setActiveStep(s.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
                 activeStep === s.id
                   ? "bg-[#8B1E24] text-white"
                   : "bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -981,7 +1014,7 @@ export function InvitationBuilder({
                   })
                 }
               />
-              <div className="mt-3 grid grid-cols-4 gap-2.5">
+              <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
                 {formData.galleryImages.map((img, idx) => (
                   <MediaThumbnail
                     key={img.publicId || idx}
@@ -1169,15 +1202,70 @@ export function InvitationBuilder({
             </label>
           </div>
         )}
+
+        {/* Step Next/Prev Navigation */}
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+          <button
+            type="button"
+            disabled={activeStep === 0}
+            onClick={() => setActiveStep((s) => Math.max(0, s - 1))}
+            className="rounded-xl border border-[var(--border-subtle)] px-4 py-2.5 text-xs font-semibold disabled:opacity-40"
+          >
+            Previous Step
+          </button>
+          <span className="text-xs text-[var(--text-muted)]">
+            Step {activeStep + 1} of {STEPS.length}
+          </span>
+          <button
+            type="button"
+            disabled={activeStep === STEPS.length - 1}
+            onClick={() =>
+              setActiveStep((s) => Math.min(STEPS.length - 1, s + 1))
+            }
+            className="rounded-xl bg-[var(--bg-secondary)] px-4 py-2.5 text-xs font-semibold disabled:opacity-40"
+          >
+            Next Step
+          </button>
+        </div>
+      </div>
+
+      {/* MOBILE STICKY BOTTOM SAVE / PUBLISH BAR */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-4 py-3 backdrop-blur-md sm:hidden">
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => handleSave("draft")}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] py-2.5 text-xs font-semibold"
+        >
+          <Save className="h-3.5 w-3.5" />
+          Save Draft
+        </button>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => handleSave("published")}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B1E24] to-[#B83243] py-2.5 text-xs font-semibold text-white shadow-md"
+        >
+          {saving ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Globe className="h-3.5 w-3.5" />
+          )}
+          Publish
+        </button>
       </div>
 
       {/* RIGHT PANEL: LIVE PREVIEW */}
-      <div className="flex flex-1 flex-col bg-[var(--bg-secondary)]/60">
+      <div
+        className={`flex-1 flex-col bg-[var(--bg-secondary)]/60 ${
+          mobilePane === "preview" ? "flex" : "hidden lg:flex"
+        }`}
+      >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Live Interactive Preview
           </span>
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] p-1">
+          <div className="hidden items-center gap-1 rounded-lg border border-[var(--border-subtle)] p-1 lg:flex">
             <button
               type="button"
               onClick={() => setPreviewDevice("mobile")}
@@ -1203,10 +1291,10 @@ export function InvitationBuilder({
           </div>
         </div>
 
-        <div className="flex flex-1 items-start justify-center overflow-y-auto p-4 lg:max-h-[calc(100vh-8rem)]">
+        <div className="flex flex-1 items-start justify-center overflow-y-auto p-3 pb-24 sm:p-4 lg:max-h-[calc(100vh-8rem)] lg:pb-4">
           <div
             className={`overflow-hidden rounded-3xl border border-[var(--border-subtle)] shadow-2xl transition-all duration-300 ${
-              previewDevice === "mobile" ? "w-[390px]" : "w-full"
+              previewDevice === "mobile" ? "w-full max-w-[390px]" : "w-full"
             }`}
           >
             <InvitationRenderer data={formData} isPreview />
