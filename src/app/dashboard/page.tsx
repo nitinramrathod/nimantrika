@@ -1,8 +1,14 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/auth";
 import { Navbar } from "@/components/shared/Navbar";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+  robots: { index: false, follow: false },
+};
 
 async function DashboardGate() {
   const session = await getAuthSession();

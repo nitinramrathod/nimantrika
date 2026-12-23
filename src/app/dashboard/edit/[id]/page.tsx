@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import mongoose from "mongoose";
 import { getAuthSession } from "@/lib/auth";
@@ -8,6 +9,11 @@ import { Rsvp } from "@/models/Rsvp";
 import { Navbar } from "@/components/shared/Navbar";
 import { InvitationBuilder } from "@/components/builder/InvitationBuilder";
 import type { InvitationData, RsvpData } from "@/types/invitation";
+
+export const metadata: Metadata = {
+  title: "Edit Invitation",
+  robots: { index: false, follow: false },
+};
 
 async function EditGate({ params }: { params: Promise<{ id: string }> }) {
   const session = await getAuthSession();
@@ -34,8 +40,9 @@ async function EditGate({ params }: { params: Promise<{ id: string }> }) {
     .sort({ createdAt: -1 })
     .lean();
 
+  const { likedBy: _omitLikedBy, ...invRest } = inv;
   const serialized: InvitationData = {
-    ...inv,
+    ...invRest,
     _id: inv._id.toString(),
     userId: inv.userId.toString(),
     mainEventDate: inv.mainEventDate.toISOString(),

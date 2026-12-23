@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAppUrl } from "@/lib/utils";
 import {
   Cormorant_Garamond,
   Cinzel,
@@ -33,12 +34,42 @@ const devanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getAppUrl()),
   title: {
     default: "Nimantrika — Royal Indian Digital Invitation Maker",
     template: "%s | Nimantrika",
   },
   description:
     "Create richly animated Indian digital invitations for Weddings, Engagements, Haldi, Mehendi, Housewarmings & Celebrations with instant shareable links and QR codes.",
+  keywords: [
+    "Indian digital wedding invitation",
+    "online marriage card maker",
+    "animated wedding invite link",
+    "QR code wedding invitation",
+    "Nimantrika",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Nimantrika",
+    title: "Nimantrika — Royal Indian Digital Invitation Maker",
+    description:
+      "Create richly animated Indian digital invitations with instant shareable links, live countdowns, Google Maps, and QR codes.",
+    images: [
+      {
+        url: "/images/wedding/couple-royal-1.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Nimantrika Digital Invitation Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nimantrika — Royal Indian Digital Invitation Maker",
+    description:
+      "Create richly animated Indian digital invitations with instant shareable links and QR codes.",
+    images: ["/images/wedding/couple-royal-1.jpg"],
+  },
 };
 
 export default function RootLayout({

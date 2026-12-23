@@ -1,8 +1,14 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/auth";
 import { Navbar } from "@/components/shared/Navbar";
 import { AuthForm } from "@/components/auth/AuthForm";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  description: "Create a free Nimantrika account to design animated Indian digital wedding invitations and QR codes.",
+};
 
 async function RegisterGate() {
   const session = await getAuthSession();

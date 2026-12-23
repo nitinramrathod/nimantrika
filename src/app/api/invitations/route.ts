@@ -13,7 +13,10 @@ export async function GET() {
     }
 
     await connectDB();
-    const invitations = await Invitation.find({ userId: session.user.id })
+    const invitations = await Invitation.find(
+      { userId: session.user.id },
+      { likedBy: 0 }
+    )
       .sort({ updatedAt: -1 })
       .lean();
 

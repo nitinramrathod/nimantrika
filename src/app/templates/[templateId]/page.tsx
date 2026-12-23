@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Edit3, Sparkles } from "lucide-react";
@@ -7,6 +8,27 @@ import { InvitationRenderer } from "@/templates/InvitationRenderer";
 import { InvitationLoader } from "@/components/shared/InvitationLoader";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { InvitationData, TemplateId } from "@/types/invitation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ templateId: string }>;
+}): Promise<Metadata> {
+  const { templateId } = await params;
+  const template = TEMPLATE_REGISTRY.find((t) => t.id === (templateId as TemplateId));
+  if (!template) {
+    return { title: "Template Not Found" };
+  }
+  return {
+    title: `${template.name} — Invitation Template`,
+    description: template.description,
+    openGraph: {
+      title: `${template.name} | Nimantrika`,
+      description: template.tagline,
+      images: [`/images/template-heroes/${template.id}.png`],
+    },
+  };
+}
 
 async function TemplatePreviewContent({
   params,

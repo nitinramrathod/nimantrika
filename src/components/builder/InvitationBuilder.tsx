@@ -68,11 +68,19 @@ export function InvitationBuilder({
 
   const [formData, setFormData] = useState<InvitationData>(() => {
     if (initialData) {
+      let localDateTime = "2027-02-18T19:00";
+      if (initialData.mainEventDate) {
+        const d = new Date(initialData.mainEventDate);
+        if (!Number.isNaN(d.getTime())) {
+          const pad = (n: number) => String(n).padStart(2, "0");
+          localDateTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
+            d.getDate()
+          )}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+      }
       return {
         ...initialData,
-        mainEventDate: initialData.mainEventDate
-          ? new Date(initialData.mainEventDate).toISOString().slice(0, 16)
-          : "2027-02-18T19:00",
+        mainEventDate: localDateTime,
       };
     }
     return {

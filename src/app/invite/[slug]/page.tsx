@@ -166,8 +166,9 @@ async function PublicInviteContent({
     }
   }
 
+  const { likedBy: _omitLikedBy, ...invRest } = inv;
   const serialized: InvitationData = {
-    ...inv,
+    ...invRest,
     _id: inv._id.toString(),
     userId: inv.userId.toString(),
     mainEventDate: inv.mainEventDate.toISOString(),

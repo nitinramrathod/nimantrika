@@ -1,9 +1,15 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/auth";
 import { Navbar } from "@/components/shared/Navbar";
 import { InvitationBuilder } from "@/components/builder/InvitationBuilder";
 import type { TemplateId } from "@/types/invitation";
+
+export const metadata: Metadata = {
+  title: "Create Invitation",
+  robots: { index: false, follow: false },
+};
 
 async function CreateGate({
   searchParams,

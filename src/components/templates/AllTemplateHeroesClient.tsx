@@ -78,19 +78,14 @@ export function AllTemplateHeroesClient() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((template, idx) => {
-          const isBig = idx % 6 === 0;
-          return (
-            <TemplateHeroPreviewCard
-              key={template.id}
-              template={template}
-              overrideImageUrl={previewOverrides[template.id]}
-              featured={isBig}
-              className={isBig ? "lg:col-span-2 lg:row-span-2" : ""}
-            />
-          );
-        })}
+      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((template) => (
+          <TemplateHeroPreviewCard
+            key={template.id}
+            template={template}
+            overrideImageUrl={previewOverrides[template.id]}
+          />
+        ))}
       </div>
     </div>
   );

@@ -1,8 +1,14 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/lib/auth";
 import { Navbar } from "@/components/shared/Navbar";
 import { AuthForm } from "@/components/auth/AuthForm";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: "Sign in to your Nimantrika Studio account to create and manage your digital invitations.",
+};
 
 async function LoginGate({
   searchParams,
