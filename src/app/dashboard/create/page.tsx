@@ -20,6 +20,9 @@ async function CreateGate({
   }
   const validTemplates: TemplateId[] = [
     "royal-mandap-3d",
+    "wedify-editorial",
+    "sage-polaroid",
+    "core-memories",
     "celestial-noor",
     "banarasi-crimson",
     "udaipur-palace",

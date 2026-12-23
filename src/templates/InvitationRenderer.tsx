@@ -2,6 +2,9 @@
 
 import type { InvitationData } from "@/types/invitation";
 import { RoyalMandap3D } from "./royal-mandap-3d/RoyalMandap3D";
+import { WedifyEditorialTemplate } from "./WedifyEditorialTemplate";
+import { SagePolaroidTemplate } from "./SagePolaroidTemplate";
+import { CoreMemoriesTemplate } from "./CoreMemoriesTemplate";
 import { CelestialNoorTemplate } from "./CelestialNoorTemplate";
 import { BanarasiCrimsonTemplate } from "./BanarasiCrimsonTemplate";
 import { UdaipurPalaceTemplate } from "./UdaipurPalaceTemplate";
@@ -56,6 +59,12 @@ export function InvitationRenderer({
     switch (filteredData.templateId) {
       case "royal-mandap-3d":
         return <RoyalMandap3D data={filteredData} isPreview={isPreview} />;
+      case "wedify-editorial":
+        return <WedifyEditorialTemplate data={filteredData} isPreview={isPreview} />;
+      case "sage-polaroid":
+        return <SagePolaroidTemplate data={filteredData} isPreview={isPreview} />;
+      case "core-memories":
+        return <CoreMemoriesTemplate data={filteredData} isPreview={isPreview} />;
       case "celestial-noor":
         return <CelestialNoorTemplate data={filteredData} isPreview={isPreview} />;
       case "banarasi-crimson":

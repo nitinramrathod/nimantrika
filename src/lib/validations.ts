@@ -70,6 +70,9 @@ export const invitationSchema = z.object({
   slug: slugSchema,
   templateId: z.enum([
     "royal-mandap-3d",
+    "wedify-editorial",
+    "sage-polaroid",
+    "core-memories",
     "celestial-noor",
     "banarasi-crimson",
     "udaipur-palace",

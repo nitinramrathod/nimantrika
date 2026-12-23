@@ -90,6 +90,14 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
           background: `linear-gradient(135deg, ${template.palette.primary} 0%, ${template.palette.accent} 100%)`,
         }}
       >
+        {template.defaultData.heroImage?.url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={template.defaultData.heroImage.url}
+            alt={template.name}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 transition-all duration-700 group-hover:scale-110 group-hover:opacity-45"
+          />
+        )}
         <MandalaSvg className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 text-white/15 transition-transform duration-700 group-hover:rotate-45" />
         <div className="relative z-10 flex items-center justify-between">
           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
@@ -171,38 +179,156 @@ export function LandingContent() {
       if (prefersReduced) return;
 
       gsap.from(".hero-stagger", {
-        y: 28,
+        y: 36,
         opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
+        duration: 0.65,
+        stagger: 0.08,
         ease: "power3.out",
       });
 
       gsap.to(".hero-mandala-spin", {
         rotation: 360,
-        duration: 70,
+        duration: 38,
         repeat: -1,
         ease: "none",
       });
 
+      // Continuous high-velocity floating animations
       gsap.to(".hero-float-card", {
-        y: -12,
-        duration: 2.8,
+        y: -18,
+        duration: 2.0,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
       });
 
+      gsap.to(".hero-float-img-1", {
+        y: -22,
+        rotation: -4,
+        duration: 2.3,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      gsap.to(".hero-float-img-2", {
+        y: 20,
+        rotation: 5,
+        duration: 2.6,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      gsap.to(".hero-float-img-3", {
+        y: -16,
+        x: 10,
+        duration: 2.1,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      // Multi-layer high-velocity hero scroll parallax
+      gsap.to(".hero-parallax-fast", {
+        y: -140,
+        rotation: 32,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-section",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4,
+        },
+      });
+
+      gsap.to(".hero-parallax-slow", {
+        y: 110,
+        rotation: -24,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-section",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4,
+        },
+      });
+
+      gsap.to(".hero-text-parallax", {
+        y: -48,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-section",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4,
+        },
+      });
+
+      gsap.to(".hero-card-parallax", {
+        y: -90,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-section",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.4,
+        },
+      });
+
+      // Section scroll-triggered reveals & scrubbed parallax
+      gsap.utils.toArray<HTMLElement>(".landing-reveal").forEach((el) => {
+        gsap.from(el, {
+          y: 48,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 86%",
+            toggleActions: "play none none reverse",
+          },
+        });
+      });
+
       gsap.from(".timeline-step", {
-        y: 36,
+        y: 46,
+        scale: 0.94,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.15,
-        ease: "power2.out",
+        duration: 0.55,
+        stagger: 0.1,
+        ease: "power3.out",
         scrollTrigger: {
           trigger: ".timeline-grid",
-          start: "top 80%",
-          once: true,
+          start: "top 84%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.from(".feature-card", {
+        y: 44,
+        scale: 0.95,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".features-grid",
+          start: "top 84%",
+          toggleActions: "play none none reverse",
+        },
+      });
+
+      gsap.to(".cta-bg-parallax", {
+        y: -45,
+        scale: 1.08,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cta-banner",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.5,
         },
       });
     },
@@ -217,14 +343,14 @@ export function LandingContent() {
         );
 
   return (
-    <div ref={containerRef} className="relative overflow-hidden">
+    <div ref={containerRef} className="relative overflow-x-clip">
       {/* HERO SECTION */}
-      <section className="relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-20">
-        <MandalaSvg className="hero-mandala-spin pointer-events-none absolute -right-40 -top-24 h-[520px] w-[520px] text-[var(--accent-gold)] opacity-15" />
-        <MandalaSvg className="pointer-events-none absolute -left-48 top-44 h-[380px] w-[380px] text-[var(--accent-royal)] opacity-10" />
+      <section className="hero-section relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+        <MandalaSvg className="hero-mandala-spin hero-parallax-fast pointer-events-none absolute -right-40 -top-24 h-[520px] w-[520px] text-[var(--accent-gold)] opacity-15" />
+        <MandalaSvg className="hero-parallax-slow pointer-events-none absolute -left-48 top-44 h-[380px] w-[380px] text-[var(--accent-royal)] opacity-10" />
 
         <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="hero-text-parallax lg:col-span-7">
             <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-1.5 text-xs font-semibold tracking-wider text-[var(--accent-royal)] uppercase">
               <Sparkles className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
               India&apos;s Animated Digital Invitation Studio
@@ -275,8 +401,38 @@ export function LandingContent() {
             </div>
           </div>
 
-          {/* LIVE PREVIEW CARD */}
-          <div className="lg:col-span-5">
+          {/* LIVE PREVIEW CARD + FLOATING WEDDING IMAGES */}
+          <div className="hero-card-parallax relative lg:col-span-5">
+            {/* Floating Wedding Image 1 (Top-Left) */}
+            <div className="hero-float-img-1 pointer-events-none absolute -left-6 -top-8 z-20 hidden h-28 w-24 overflow-hidden rounded-2xl border-2 border-[#E5C178] bg-white p-1 shadow-2xl sm:block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/wedding/bride-royal.jpg"
+                alt="Indian Bride"
+                className="h-full w-full rounded-xl object-cover"
+              />
+            </div>
+
+            {/* Floating Wedding Image 2 (Bottom-Right) */}
+            <div className="hero-float-img-2 pointer-events-none absolute -bottom-8 -right-4 z-20 hidden h-28 w-24 overflow-hidden rounded-2xl border-2 border-[#E5C178] bg-white p-1 shadow-2xl sm:block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/wedding/groom-royal.jpg"
+                alt="Indian Groom"
+                className="h-full w-full rounded-xl object-cover"
+              />
+            </div>
+
+            {/* Floating Wedding Medallion 3 (Top-Right) */}
+            <div className="hero-float-img-3 pointer-events-none absolute -right-5 top-12 z-20 hidden h-20 w-20 overflow-hidden rounded-full border-2 border-[#F1D382] shadow-xl md:block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/wedding/couple-royal-1.jpg"
+                alt="Royal Couple"
+                className="h-full w-full object-cover"
+              />
+            </div>
+
             <div className="hero-float-card relative mx-auto max-w-sm rounded-[2rem] border-2 border-[var(--accent-gold)]/40 bg-gradient-to-b from-[#8B1E24] via-[#591118] to-[#23080B] p-7 text-center text-[#FFFBF2] shadow-2xl">
               <MandalaSvg className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 text-[#D4AF37]/15" />
               <div className="relative z-10 flex flex-col items-center">
@@ -332,7 +488,7 @@ export function LandingContent() {
         className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div className="landing-reveal flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-bold tracking-[0.25em] text-[var(--accent-royal)] uppercase">
                 Curated Suites
@@ -374,7 +530,7 @@ export function LandingContent() {
       {/* HOW IT WORKS */}
       <section id="how-it-works" className="py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
+          <div className="landing-reveal text-center">
             <p className="text-xs font-bold tracking-[0.25em] text-[var(--accent-gold)] uppercase">
               Simple 4-Step Studio
             </p>
@@ -418,7 +574,7 @@ export function LandingContent() {
         className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/45 py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="features-grid grid gap-8 md:grid-cols-3">
             {[
               {
                 icon: CalendarHeart,
@@ -440,7 +596,7 @@ export function LandingContent() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-7"
+                  className="feature-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-7 transition-transform duration-300 hover:-translate-y-1.5"
                 >
                   <Icon className="h-7 w-7 text-[var(--accent-gold)]" />
                   <h3 className="mt-4 font-royal text-lg font-bold text-[var(--text-primary)]">
@@ -454,8 +610,14 @@ export function LandingContent() {
             })}
           </div>
 
-          <div className="mt-16 flex flex-col items-center justify-between gap-6 rounded-3xl border border-[var(--accent-gold)]/40 bg-gradient-to-r from-[#8B1E24] via-[#6D1419] to-[#3B0B11] px-8 py-10 text-white md:flex-row">
-            <div>
+          <div className="cta-banner relative mt-16 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-3xl border border-[var(--accent-gold)]/40 bg-gradient-to-r from-[#8B1E24] via-[#6D1419] to-[#3B0B11] px-8 py-10 text-white md:flex-row">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/wedding/royal-mandap-bg.jpg"
+              alt="Royal Mandap"
+              className="cta-bg-parallax pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+            />
+            <div className="relative z-10">
               <h3 className="font-display text-3xl font-bold sm:text-4xl">
                 Ready to invite your loved ones in style?
               </h3>
@@ -466,7 +628,7 @@ export function LandingContent() {
             </div>
             <Link
               href="/dashboard/create"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#E5C178] px-7 py-3.5 text-sm font-bold text-[#2A1810] shadow-lg transition hover:bg-[#f0d290]"
+              className="relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full bg-[#E5C178] px-7 py-3.5 text-sm font-bold text-[#2A1810] shadow-lg transition hover:scale-105 hover:bg-[#f0d290]"
             >
               Start Designing
               <Share2 className="h-4 w-4" />

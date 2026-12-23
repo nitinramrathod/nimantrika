@@ -104,6 +104,9 @@ const InvitationSchema = new Schema<IInvitation>(
       type: String,
       enum: [
         "royal-mandap-3d",
+        "wedify-editorial",
+        "sage-polaroid",
+        "core-memories",
         "celestial-noor",
         "banarasi-crimson",
         "udaipur-palace",

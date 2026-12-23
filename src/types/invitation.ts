@@ -1,5 +1,8 @@
 export type TemplateId =
   | "royal-mandap-3d"
+  | "wedify-editorial"
+  | "sage-polaroid"
+  | "core-memories"
   | "celestial-noor"
   | "banarasi-crimson"
   | "udaipur-palace"
