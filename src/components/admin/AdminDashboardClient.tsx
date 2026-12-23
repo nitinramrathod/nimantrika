@@ -25,8 +25,13 @@ import {
   Menu,
   X,
   ChevronRight,
+  Image as ImageIcon,
+  RotateCcw,
 } from "lucide-react";
 import { SignOutConfirmModal } from "@/components/shared/SignOutConfirmModal";
+import { CloudinaryUploader } from "@/components/builder/CloudinaryUploader";
+import { TEMPLATE_REGISTRY } from "@/templates/registry";
+import { getDefaultTemplatePreviewSrc } from "@/components/landing/TemplateHeroPreviewCard";
 import { formatEventDate } from "@/lib/utils";
 
 interface UserTemplateRecord {
@@ -76,7 +81,7 @@ interface AdminOverviewData {
   templateBreakdown: { templateId: string; count: number }[];
 }
 
-type AdminSection = "overview" | "users" | "invitations";
+type AdminSection = "overview" | "users" | "invitations" | "previews";
 
 export function AdminDashboardClient({
   adminEmail,
@@ -92,6 +97,14 @@ export function AdminDashboardClient({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [templatePreviews, setTemplatePreviews] = useState<
+    Record<string, { url: string; publicId?: string }>
+  >({});
+  const [selectedTemplateId, setSelectedTemplateId] = useState(
+    TEMPLATE_REGISTRY[0]?.id || "wedify-editorial"
+  );
+  const [previewInputUrl, setPreviewInputUrl] = useState("");
+  const [savingPreview, setSavingPreview] = useState(false);
 
   const fetchOverview = async () => {
     setLoading(true);
@@ -105,6 +118,11 @@ export function AdminDashboardClient({
       }
       if (json.invitations.length > 0 && !selectedInvId) {
         setSelectedInvId(json.invitations[0]._id);
+      }
+      const prevRes = await fetch("/api/admin/templates/previews");
+      if (prevRes.ok) {
+        const prevJson = await prevRes.json();
+        setTemplatePreviews(prevJson.previews || {});
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load admin data");
@@ -204,7 +222,72 @@ export function AdminDashboardClient({
       icon: FileText,
       badge: data?.stats.totalInvitations,
     },
+    {
+      id: "previews",
+      label: "Template Previews",
+      icon: ImageIcon,
+      badge: TEMPLATE_REGISTRY.length,
+    },
   ];
+
+  const handleSaveTemplatePreview = async (
+    templateId: string,
+    previewImageUrl: string,
+    previewPublicId?: string
+  ) => {
+    if (!previewImageUrl.trim()) {
+      toast.error("Please upload an image or enter an image URL");
+      return;
+    }
+    setSavingPreview(true);
+    try {
+      const res = await fetch("/api/admin/templates/previews", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          templateId,
+          previewImageUrl: previewImageUrl.trim(),
+          previewPublicId,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to save preview");
+      setTemplatePreviews((prev) => ({
+        ...prev,
+        [templateId]: {
+          url: json.preview.url,
+          publicId: json.preview.publicId,
+        },
+      }));
+      setPreviewInputUrl("");
+      toast.success("Template hero preview updated!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save preview");
+    } finally {
+      setSavingPreview(false);
+    }
+  };
+
+  const handleResetTemplatePreview = async (templateId: string) => {
+    setSavingPreview(true);
+    try {
+      const res = await fetch(
+        `/api/admin/templates/previews?templateId=${encodeURIComponent(templateId)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Failed to reset preview");
+      setTemplatePreviews((prev) => {
+        const next = { ...prev };
+        delete next[templateId];
+        return next;
+      });
+      toast.success("Reset to default captured hero screenshot");
+    } catch {
+      toast.error("Could not reset template preview");
+    } finally {
+      setSavingPreview(false);
+    }
+  };
 
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between bg-[#140B0F] p-5 text-[#F8EFE2]">
@@ -333,7 +416,9 @@ export function AdminDashboardClient({
                   ? "Platform Overview"
                   : activeSection === "users"
                     ? "Users & Template Records"
-                    : "All Invitations"}
+                    : activeSection === "invitations"
+                      ? "All Invitations"
+                      : "Template Hero Preview Manager"}
               </h1>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Select any record on the left to inspect its full details on the right
@@ -716,6 +801,142 @@ export function AdminDashboardClient({
                         No invitations match your search.
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+              {/* TEMPLATE PREVIEWS MASTER-DETAIL */}
+              {activeSection === "previews" && (
+                <div className="grid gap-6 lg:grid-cols-12">
+                  <div className="space-y-2.5 lg:col-span-5">
+                    {TEMPLATE_REGISTRY.filter(
+                      (t) =>
+                        !q ||
+                        t.name.toLowerCase().includes(q) ||
+                        t.id.toLowerCase().includes(q)
+                    ).map((t) => {
+                      const isSelected = selectedTemplateId === t.id;
+                      const hasOverride = Boolean(templatePreviews[t.id]);
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedTemplateId(t.id);
+                            setPreviewInputUrl("");
+                          }}
+                          className={`flex w-full items-center justify-between rounded-2xl border p-4 text-left transition ${
+                            isSelected
+                              ? "border-[#8B1E24] bg-[#8B1E24]/8 shadow-md dark:border-[#E5C178] dark:bg-[#E5C178]/10"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent-gold)]"
+                          }`}
+                        >
+                          <div className="min-w-0 pr-3">
+                            <p className="truncate text-sm font-bold">{t.name}</p>
+                            <p className="truncate text-xs text-[var(--text-muted)]">
+                              {t.id}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {hasOverride && (
+                              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                Custom
+                              </span>
+                            )}
+                            <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="lg:col-span-7">
+                    {(() => {
+                      const tpl =
+                        TEMPLATE_REGISTRY.find((t) => t.id === selectedTemplateId) ||
+                        TEMPLATE_REGISTRY[0];
+                      const currentPreview =
+                        templatePreviews[tpl.id]?.url ||
+                        getDefaultTemplatePreviewSrc(tpl);
+                      const hasOverride = Boolean(templatePreviews[tpl.id]);
+
+                      return (
+                        <div className="sticky top-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-sm">
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+                            <div>
+                              <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--accent-gold)]">
+                                {tpl.id}
+                              </span>
+                              <h2 className="mt-1 font-display text-2xl font-bold">
+                                {tpl.name} Hero Preview
+                              </h2>
+                            </div>
+                            <Link
+                              href={`/templates/${tpl.id}`}
+                              target="_blank"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-xs font-semibold hover:border-[var(--accent-gold)]"
+                            >
+                              Open Live Template
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
+
+                          <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={currentPreview}
+                              alt={`${tpl.name} hero preview`}
+                              className="h-64 w-full object-cover object-top"
+                            />
+                          </div>
+
+                          <div className="mt-5 space-y-4">
+                            <CloudinaryUploader
+                              label="Upload New Hero Preview Image (Cloudinary)"
+                              folder="nimantrika/template-previews"
+                              onUploaded={(asset) =>
+                                handleSaveTemplatePreview(
+                                  tpl.id,
+                                  asset.url,
+                                  asset.publicId
+                                )
+                              }
+                            />
+
+                            <div className="flex flex-col gap-2 sm:flex-row">
+                              <input
+                                type="url"
+                                value={previewInputUrl}
+                                onChange={(e) => setPreviewInputUrl(e.target.value)}
+                                placeholder="Or paste custom preview image URL..."
+                                className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-2 text-xs"
+                              />
+                              <button
+                                type="button"
+                                disabled={savingPreview || !previewInputUrl.trim()}
+                                onClick={() =>
+                                  handleSaveTemplatePreview(tpl.id, previewInputUrl)
+                                }
+                                className="rounded-xl bg-[#8B1E24] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                              >
+                                Save URL
+                              </button>
+                            </div>
+
+                            {hasOverride && (
+                              <button
+                                type="button"
+                                disabled={savingPreview}
+                                onClick={() => handleResetTemplatePreview(tpl.id)}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Reset to Default Hero Screenshot
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}

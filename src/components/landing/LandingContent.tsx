@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -21,6 +21,9 @@ import {
 } from "lucide-react";
 import { TEMPLATE_REGISTRY, CATEGORY_LABELS } from "@/templates/registry";
 import { MandalaSvg } from "@/components/shared/MandalaSvg";
+import { TemplateHeroPreviewCard, getDefaultTemplatePreviewSrc } from "@/components/landing/TemplateHeroPreviewCard";
+import { ScrollSectionTracker } from "@/components/landing/ScrollSectionTracker";
+import { Footer } from "@/components/shared/Footer";
 import type { TemplateMetadata } from "@/types/invitation";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -63,7 +66,13 @@ const HOW_IT_WORKS_STEPS = [
   },
 ];
 
-function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
+function TiltTemplateCard({
+  template,
+  overrideImageUrl,
+}: {
+  template: TemplateMetadata;
+  overrideImageUrl?: string;
+}) {
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -74,6 +83,7 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
   };
 
   const resetTilt = () => setTilt({ rotateX: 0, rotateY: 0 });
+  const cardPreviewSrc = overrideImageUrl || getDefaultTemplatePreviewSrc(template);
 
   return (
     <motion.div
@@ -82,28 +92,27 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
       animate={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY }}
       transition={{ type: "spring", stiffness: 260, damping: 20 }}
       style={{ transformPerspective: 1000 }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-lg transition-shadow hover:shadow-2xl"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-md transition-shadow hover:shadow-xl"
     >
       <div
-        className="relative h-56 overflow-hidden p-6 text-white flex flex-col justify-between"
+        className="relative h-36 overflow-hidden p-4 text-white flex flex-col justify-between"
         style={{
           background: `linear-gradient(135deg, ${template.palette.primary} 0%, ${template.palette.accent} 100%)`,
         }}
       >
-        {template.defaultData.heroImage?.url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={template.defaultData.heroImage.url}
-            alt={template.name}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 transition-all duration-700 group-hover:scale-110 group-hover:opacity-45"
-          />
-        )}
-        <MandalaSvg className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 text-white/15 transition-transform duration-700 group-hover:rotate-45" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={cardPreviewSrc}
+          alt={template.name}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-80 transition-all duration-700 group-hover:scale-110 group-hover:opacity-95"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/35" />
+        <MandalaSvg className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 text-white/15 transition-transform duration-700 group-hover:rotate-45" />
         <div className="relative z-10 flex items-center justify-between">
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+          <span className="rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm">
             {template.badge}
           </span>
-          <div className="flex gap-1.5">
+          <div className="flex gap-1">
             {[
               template.palette.primary,
               template.palette.secondary,
@@ -111,7 +120,7 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
             ].map((color) => (
               <span
                 key={color}
-                className="h-3.5 w-3.5 rounded-full border border-white/50"
+                className="h-3 w-3 rounded-full border border-white/50"
                 style={{ backgroundColor: color }}
               />
             ))}
@@ -119,10 +128,10 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
         </div>
 
         <div className="relative z-10">
-          <p className="text-xs uppercase tracking-[0.2em] text-white/80">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/80">
             {template.defaultData.title}
           </p>
-          <h3 className="font-display text-3xl font-bold tracking-wide">
+          <h3 className="truncate font-display text-2xl font-bold tracking-wide">
             {template.defaultData.partnerOneName &&
             template.defaultData.partnerTwoName
               ? `${template.defaultData.partnerOneName} & ${template.defaultData.partnerTwoName}`
@@ -131,35 +140,30 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-6">
+      <div className="flex flex-1 flex-col justify-between p-4">
         <div>
-          <div className="flex items-center justify-between">
-            <h4 className="font-royal text-lg font-bold text-[var(--text-primary)]">
-              {template.name}
-            </h4>
-          </div>
-          <p className="mt-1 text-xs font-medium text-[var(--accent-gold)]">
+          <h4 className="font-royal text-sm font-bold text-[var(--text-primary)]">
+            {template.name}
+          </h4>
+          <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-muted)]">
             {template.tagline}
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-            {template.description}
           </p>
         </div>
 
-        <div className="mt-6 flex items-center gap-2.5">
+        <div className="mt-3.5 flex items-center gap-2">
           <Link
             href={`/templates/${template.id}`}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
+            className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)]"
           >
-            <Eye className="h-4 w-4 text-[var(--accent-gold)]" />
+            <Eye className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
             Preview
           </Link>
           <Link
             href={`/dashboard/create?template=${template.id}`}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-3 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+            className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-2.5 py-2 text-xs font-semibold text-white transition hover:brightness-110"
           >
             Use
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
@@ -170,6 +174,24 @@ function TiltTemplateCard({ template }: { template: TemplateMetadata }) {
 export function LandingContent() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [heroMouse, setHeroMouse] = useState({ x: 0, y: 0 });
+  const [previewOverrides, setPreviewOverrides] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    fetch("/api/templates/previews")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.previews) setPreviewOverrides(json.previews);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setHeroMouse({ x: nx, y: ny });
+  };
 
   useGSAP(
     () => {
@@ -344,19 +366,21 @@ export function LandingContent() {
 
   return (
     <div ref={containerRef} className="relative overflow-x-clip">
+      <ScrollSectionTracker />
+
       {/* HERO SECTION */}
-      <section className="hero-section relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+      <section
+        id="hero"
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={() => setHeroMouse({ x: 0, y: 0 })}
+        className="hero-section relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8 lg:pt-20"
+      >
         <MandalaSvg className="hero-mandala-spin hero-parallax-fast pointer-events-none absolute -right-40 -top-24 h-[520px] w-[520px] text-[var(--accent-gold)] opacity-15" />
         <MandalaSvg className="hero-parallax-slow pointer-events-none absolute -left-48 top-44 h-[380px] w-[380px] text-[var(--accent-royal)] opacity-10" />
 
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="hero-text-parallax lg:col-span-7">
-            <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-1.5 text-xs font-semibold tracking-wider text-[var(--accent-royal)] uppercase">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-              India&apos;s Animated Digital Invitation Studio
-            </div>
-
-            <h1 className="hero-stagger mt-6 font-display text-5xl font-bold leading-[1.08] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-7xl">
+            <h1 className="hero-stagger font-display text-5xl font-bold leading-[1.08] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-7xl">
               Craft Royal{" "}
               <span className="text-gold-gradient italic">Nimantran</span> Links
               That Unfold Like Magic
@@ -402,36 +426,52 @@ export function LandingContent() {
           </div>
 
           {/* LIVE PREVIEW CARD + FLOATING WEDDING IMAGES */}
-          <div className="hero-card-parallax relative lg:col-span-5">
+          <motion.div
+            animate={{ x: heroMouse.x * 22, y: heroMouse.y * 22 }}
+            transition={{ type: "spring", stiffness: 120, damping: 18 }}
+            className="hero-card-parallax relative lg:col-span-5"
+          >
             {/* Floating Wedding Image 1 (Top-Left) */}
-            <div className="hero-float-img-1 pointer-events-none absolute -left-6 -top-8 z-20 hidden h-28 w-24 overflow-hidden rounded-2xl border-2 border-[#E5C178] bg-white p-1 shadow-2xl sm:block">
+            <motion.div
+              animate={{ x: heroMouse.x * -28, y: heroMouse.y * -28 }}
+              transition={{ type: "spring", stiffness: 140, damping: 18 }}
+              className="hero-float-img-1 pointer-events-none absolute -left-6 -top-8 z-20 hidden h-28 w-24 overflow-hidden rounded-2xl border-2 border-[#E5C178] bg-white p-1 shadow-2xl sm:block"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/wedding/bride-royal.jpg"
                 alt="Indian Bride"
                 className="h-full w-full rounded-xl object-cover"
               />
-            </div>
+            </motion.div>
 
             {/* Floating Wedding Image 2 (Bottom-Right) */}
-            <div className="hero-float-img-2 pointer-events-none absolute -bottom-8 -right-4 z-20 hidden h-28 w-24 overflow-hidden rounded-2xl border-2 border-[#E5C178] bg-white p-1 shadow-2xl sm:block">
+            <motion.div
+              animate={{ x: heroMouse.x * 32, y: heroMouse.y * 32 }}
+              transition={{ type: "spring", stiffness: 140, damping: 18 }}
+              className="hero-float-img-2 pointer-events-none absolute -bottom-8 -right-4 z-20 hidden h-28 w-24 overflow-hidden rounded-2xl border-2 border-[#E5C178] bg-white p-1 shadow-2xl sm:block"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/wedding/groom-royal.jpg"
                 alt="Indian Groom"
                 className="h-full w-full rounded-xl object-cover"
               />
-            </div>
+            </motion.div>
 
             {/* Floating Wedding Medallion 3 (Top-Right) */}
-            <div className="hero-float-img-3 pointer-events-none absolute -right-5 top-12 z-20 hidden h-20 w-20 overflow-hidden rounded-full border-2 border-[#F1D382] shadow-xl md:block">
+            <motion.div
+              animate={{ x: heroMouse.x * -36, y: heroMouse.y * 24 }}
+              transition={{ type: "spring", stiffness: 140, damping: 18 }}
+              className="hero-float-img-3 pointer-events-none absolute -right-5 top-12 z-20 hidden h-20 w-20 overflow-hidden rounded-full border-2 border-[#F1D382] shadow-xl md:block"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/wedding/couple-royal-1.jpg"
                 alt="Royal Couple"
                 className="h-full w-full object-cover"
               />
-            </div>
+            </motion.div>
 
             <div className="hero-float-card relative mx-auto max-w-sm rounded-[2rem] border-2 border-[var(--accent-gold)]/40 bg-gradient-to-b from-[#8B1E24] via-[#591118] to-[#23080B] p-7 text-center text-[#FFFBF2] shadow-2xl">
               <MandalaSvg className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 text-[#D4AF37]/15" />
@@ -478,7 +518,7 @@ export function LandingContent() {
                 </Link>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -521,8 +561,58 @@ export function LandingContent() {
 
           <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
             {filteredTemplates.map((template) => (
-              <TiltTemplateCard key={template.id} template={template} />
+              <TiltTemplateCard
+                key={template.id}
+                template={template}
+                overrideImageUrl={previewOverrides[template.id]}
+              />
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* TEMPLATE HERO PREVIEWS (TOP 6, 3 PER ROW + VIEW ALL BUTTON) */}
+      <section
+        id="template-heroes"
+        className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="landing-reveal flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="text-xs font-bold tracking-[0.25em] text-[var(--accent-gold)] uppercase">
+                First-Impression Showcase
+              </p>
+              <h2 className="mt-2 font-display text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
+                Template Hero Sections
+              </h2>
+              <p className="mt-2 max-w-xl text-sm text-[var(--text-muted)]">
+                Move your cursor across any hero card to preview its interactive
+                3D depth and spotlight sheen.
+              </p>
+            </div>
+
+            <Link
+              href="/templates"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B1E24] to-[#B83243] px-6 py-3 text-xs font-semibold text-white shadow-md transition hover:scale-105 hover:brightness-110"
+            >
+              View All Templates Hero ({TEMPLATE_REGISTRY.length})
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {TEMPLATE_REGISTRY.slice(0, 6).map((template, idx) => {
+              const isBig = idx === 0;
+              return (
+                <TemplateHeroPreviewCard
+                  key={template.id}
+                  template={template}
+                  overrideImageUrl={previewOverrides[template.id]}
+                  featured={isBig}
+                  className={isBig ? "lg:col-span-2 lg:row-span-2" : ""}
+                />
+              );
+            })}
           </div>
         </div>
       </section>
@@ -637,12 +727,7 @@ export function LandingContent() {
         </div>
       </section>
 
-      <footer className="border-t border-[var(--border-subtle)] py-8 text-center text-xs text-[var(--text-muted)]">
-        <p>
-          © 2026 Nimantrika (निमंत्रिका). Crafted with love for Indian
-          celebrations.
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }
